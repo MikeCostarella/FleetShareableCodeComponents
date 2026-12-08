@@ -175,6 +175,25 @@ renders this library into `C:\projects\ColumbianaCountyVoters`, copies the a11y
 and basemaps vendor trees, writes `county.ts` from `ColumbianaCountyParcels`,
 stubs the README and CHANGES, runs `git init`, and prints what is left.
 
+## Link previews (1.11.0)
+
+`index.html` carries the fleet's link-preview tags, with `og:url` and `og:image` built from
+`{{REPO}}` so a county can never point at another county's site. The picture itself is the one
+thing a county owns: `react-app/public/og-image.png`, drawn for all 88 by
+
+```powershell
+cd C:\projects\Statehouse; python scripts\make-voters-og-images.py            # report
+cd C:\projects\Statehouse; python scripts\make-voters-og-images.py --apply    # write (needs Pillow)
+```
+
+Run it with `--only <County> --apply` after `new-county-voters.py`. It is kept out of the precache.
+
+1.11.0 also takes back into the library two files the repos were ahead on: the fleet sweeps of
+5 Dec 2026 wrote the service-worker update check (`src/main.tsx`) and the build-leftover lines
+(`.gitignore`) straight into the 88 repos, so a sweep from the old library would have undone both.
+**After any fleet sweep that touches a Voters repo, run the voters-core report: a repo that "would
+update" without a version change means the library is behind, not the repo.**
+
 ## Making a change
 
 1. Edit under `voters-core/files/`. Run a Voters app's build against it with

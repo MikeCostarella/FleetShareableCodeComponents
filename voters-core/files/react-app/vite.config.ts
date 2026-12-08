@@ -51,7 +51,8 @@ export default defineConfig({
         // geojson is listed explicitly: a data file whose extension is missing
         // here is skipped silently, with no warning and no build failure.
         globPatterns: ["**/*.{js,css,html,png,svg,json,geojson}"],
-        globIgnores: ONLINE_ONLY.map((f) => `**/data/${f}`),
+        // og-image.png is only for link previews (Facebook, LinkedIn); the app never shows it.
+        globIgnores: [...ONLINE_ONLY.map((f) => `**/data/${f}`), "**/og-image.png"],
         runtimeCaching: [
           {
             // Online-only data files (see ONLINE_ONLY above): cached on first load.

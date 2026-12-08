@@ -10,6 +10,19 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="{{COUNTY}} Voters" />
+    <!-- Link preview for Facebook, LinkedIn, X and messaging apps (fleet standard og-tags). og:url and
+         og:image are this app's own Pages URL, filled in by the voters-core sweep. og-image.png is this
+         county's own file, drawn by Statehouse scripts/make-voters-og-images.py. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="{{COUNTY}} County Voters" />
+    <meta property="og:title" content="{{COUNTY}} County, Ohio voters: who voted in each recent election" />
+    <meta property="og:description" content="Voter history for {{COUNTY}} County, Ohio, from the public voter file: turnout by election, precinct and party, on a map and in a sortable list, with the early vote while an election is under way." />
+    <meta property="og:url" content="https://mikecostarella.github.io/{{REPO}}/" />
+    <meta property="og:image" content="https://mikecostarella.github.io/{{REPO}}/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A map of Ohio with {{COUNTY}} County highlighted, beside the title {{COUNTY}} County Voters" />
+    <meta name="twitter:card" content="summary_large_image" />
     <title>{{COUNTY}} County Ohio Voters — Voter History</title>
   </head>
   <body>

@@ -19,6 +19,7 @@ python scripts\sync-shared-code.py --lib voters-core --apply      # write
 | `README.md`, `CHANGES.md` | this county's data notes and history |
 | `SourceData/` | the SoS file and the absentee CSV |
 | `react-app/public/data/` | `voters.json` and any county data (e.g. precinct boundaries) |
+| `react-app/public/og-image.png` | the link-preview picture (this county on the Ohio map), drawn by `Statehouse\scripts\make-voters-og-images.py` |
 | `react-app/src/vendor/a11y`, `vendor/basemaps` | swept by their own libraries |
 | `react-app/voters-core.json` | the library version last swept in, and any library files this repo opts out of (`exclude`) |
 
