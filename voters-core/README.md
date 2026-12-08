@@ -175,6 +175,18 @@ renders this library into `C:\projects\ColumbianaCountyVoters`, copies the a11y
 and basemaps vendor trees, writes `county.ts` from `ColumbianaCountyParcels`,
 stubs the README and CHANGES, runs `git init`, and prints what is left.
 
+## The fleet CSV switch (1.12.0)
+
+Every CSV download in a Voters app (the menu's "Export to CSV" and the six "Export this report to
+CSV" buttons) shows only when `csvDownload` is `true` in the hub's switch file,
+`OhioCounties\react-app\public\fleet-flags.json`. Hidden unless the switch says show; see
+`fleet-flags/src/README.md`. The two help mentions stay, and while the download is off they say it
+may be turned on by request and confirmation.
+
+`files/react-app/src/vendor/fleet-flags/` is a copy of `fleet-flags/src`. Change the library there,
+copy it here, and bump both versions: `sync-shared-code.py --lib voters-core` refuses to run while
+the two differ.
+
 ## Link previews (1.11.0)
 
 `index.html` carries the fleet's link-preview tags, with `og:url` and `og:image` built from

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import Drawer from "./Drawer";
 import { COUNTY_NAME } from "../config/county";
+import { useFleetFlag } from "../vendor/fleet-flags/fleetFlags";
 
 export type HelpTopic =
   | "overview"
@@ -44,6 +45,8 @@ interface HelpDrawerProps {
  * describes while it is still on screen. Topics at the top jump within it.
  */
 export default function HelpDrawer({ open, onClose, topic }: HelpDrawerProps) {
+  // The fleet-wide switch (OhioCounties/fleet-flags.json): hidden unless it says show.
+  const csvOn = useFleetFlag("csvDownload");
   const bodyRef = useRef<HTMLDivElement>(null);
 
   // Scroll the requested topic into view each time the pane opens on one.
@@ -220,10 +223,19 @@ export default function HelpDrawer({ open, onClose, topic }: HelpDrawerProps) {
               </li>
               <li>Click a row to open that voter's details.</li>
               <li>Use the pager at the bottom to move through the results.</li>
-              <li>
-                <b>Export CSV</b> downloads every row currently matching — not
-                just the page on screen — with a Y/N column per election.
-              </li>
+              {csvOn ? (
+                <li>
+                  <b>Export CSV</b> downloads every row currently matching — not
+                  just the page on screen — with a Y/N column per election.
+                </li>
+              ) : (
+                <li>
+                  <b>Export CSV</b> is turned off at present, so it is not in
+                  the menu. It may be turned on by request and confirmation.
+                  When it is on, it downloads every row currently matching,
+                  with a Y/N column per election.
+                </li>
+              )}
             </ul>
         </section>
         <section className="help-section" id="help-suggest-an-edit" tabIndex={-1}>
@@ -264,7 +276,10 @@ export default function HelpDrawer({ open, onClose, topic }: HelpDrawerProps) {
               registered. Every report describes <em>what the filters currently
               select</em>, not the whole county — the line at the top right says
               which — so filtering to one township and opening a report gives
-              you that township. Each report exports to CSV.
+              you that township.{" "}
+              {csvOn
+                ? "Each report exports to CSV."
+                : "Exporting a report to CSV is turned off at present; it may be turned on by request and confirmation."}
             </p>
             <p>
               <b>Every count is a link to the voters it counts.</b> The numbers

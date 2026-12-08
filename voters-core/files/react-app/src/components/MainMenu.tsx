@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { BASE_MAP_IDS, BASE_MAP_LABELS } from "../vendor/basemaps/basemaps";
 import type { BaseMapId } from "../vendor/basemaps/basemaps";
+import { useFleetFlag } from "../vendor/fleet-flags/fleetFlags";
 
 /** Canonical GitHub repository for this app. */
 const GITHUB_REPO_URL =
@@ -55,6 +56,8 @@ export default function MainMenu({
 }: MainMenuProps) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement | null>(null);
+  // The fleet-wide switch (OhioCounties/fleet-flags.json): hidden unless it says show.
+  const csvOn = useFleetFlag("csvDownload");
 
   useEffect(() => {
     if (!open) return;
@@ -151,15 +154,17 @@ export default function MainMenu({
           ))}
 
           <div className="menu-section-label">Tools</div>
-          <button
-            type="button"
-            role="menuitem"
-            className="menu-item"
-            disabled={exportDisabled}
-            onClick={() => run(onExportCsv)}
-          >
-            Export to CSV
-          </button>
+          {csvOn && (
+            <button
+              type="button"
+              role="menuitem"
+              className="menu-item"
+              disabled={exportDisabled}
+              onClick={() => run(onExportCsv)}
+            >
+              Export to CSV
+            </button>
+          )}
           <button
             type="button"
             role="menuitem"

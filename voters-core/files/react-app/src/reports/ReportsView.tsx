@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import type { ReactNode } from "react";
 import type { Election, Voter } from "../types/voter";
 import { formatDate, NO_JURISDICTION, partyColor, partyLabel } from "../types/voter";
 import {
@@ -14,6 +15,15 @@ import {
 } from "./computeReports";
 import { BarList, HeatGrid, LineChart, RankTable, StatTile } from "./Charts";
 import type { BarDatum, HeatCell, RankRow } from "./Charts";
+import { useFleetFlag } from "../vendor/fleet-flags/fleetFlags";
+
+/**
+ * Wraps a report's "Export this report to CSV" button: it shows only when the
+ * fleet-wide switch (OhioCounties/fleet-flags.json, "csvDownload") says so.
+ */
+function CsvGate({ children }: { children: ReactNode }) {
+  return useFleetFlag("csvDownload") ? <>{children}</> : null;
+}
 
 export type ReportId =
   | "turnout"
@@ -286,26 +296,28 @@ function TurnoutReport({
           );
         }}
       />
-      <button
-        type="button"
-        className="report-export"
-        onClick={() =>
-          onExportCsv(
-            "turnout-by-election",
-            ["Election", "County-wide", "In progress", "Voters", "Share of busiest", "Share of eligible"],
-            rows.map((r) => [
-              r.label,
-              r.countyWide ? "Y" : "N",
-              r.provisional ? "Y" : "N",
-              r.voters,
-              r.share.toFixed(4),
-              r.ofEligible.toFixed(4),
-            ]),
-          )
-        }
-      >
-        Export this report to CSV
-      </button>
+      <CsvGate>
+        <button
+          type="button"
+          className="report-export"
+          onClick={() =>
+            onExportCsv(
+              "turnout-by-election",
+              ["Election", "County-wide", "In progress", "Voters", "Share of busiest", "Share of eligible"],
+              rows.map((r) => [
+                r.label,
+                r.countyWide ? "Y" : "N",
+                r.provisional ? "Y" : "N",
+                r.voters,
+                r.share.toFixed(4),
+                r.ofEligible.toFixed(4),
+              ]),
+            )
+          }
+        >
+          Export this report to CSV
+        </button>
+      </CsvGate>
     </section>
   );
 }
@@ -690,28 +702,30 @@ function EarlyVotingReport({
         </p>
       )}
 
-      <button
-        type="button"
-        className="report-export"
-        onClick={() =>
-          onExportCsv(
-            "early-voting",
-            ["Section", "Name", "Issued / baseline", "Returned / voted", "In person", "By mail", "Rate", "Still out", "Cumulative"],
-            [
-              ...ev.days.map((d) => [
-                "Day", d.date, "", d.total, d.inPerson, d.mail,
-                ev.partyOrder.map((p) => `${partyLabel(p)} ${d.byParty[p] ?? 0}`).join("; "),
-                "", d.cumulative,
-              ]),
-              ...ev.parties.map((p) => ["Party", partyLabel(p.party), p.issued, p.returned, p.inPerson, p.mailIssued, p.mailRate.toFixed(4), p.mailIssued - p.mailReturned, ""]),
-              ...paceSource.map((r) => ["Pace " + placeKey, r.name, r.baseline, r.voted, "", "", r.pace.toFixed(4), r.out, ""]),
-              ...prof.byPrior.map((n, k) => ["Prior elections", String(k), "", n, "", "", "", "", ""]),
-            ],
-          )
-        }
-      >
-        Export this report to CSV
-      </button>
+      <CsvGate>
+        <button
+          type="button"
+          className="report-export"
+          onClick={() =>
+            onExportCsv(
+              "early-voting",
+              ["Section", "Name", "Issued / baseline", "Returned / voted", "In person", "By mail", "Rate", "Still out", "Cumulative"],
+              [
+                ...ev.days.map((d) => [
+                  "Day", d.date, "", d.total, d.inPerson, d.mail,
+                  ev.partyOrder.map((p) => `${partyLabel(p)} ${d.byParty[p] ?? 0}`).join("; "),
+                  "", d.cumulative,
+                ]),
+                ...ev.parties.map((p) => ["Party", partyLabel(p.party), p.issued, p.returned, p.inPerson, p.mailIssued, p.mailRate.toFixed(4), p.mailIssued - p.mailReturned, ""]),
+                ...paceSource.map((r) => ["Pace " + placeKey, r.name, r.baseline, r.voted, "", "", r.pace.toFixed(4), r.out, ""]),
+                ...prof.byPrior.map((n, k) => ["Prior elections", String(k), "", n, "", "", "", "", ""]),
+              ],
+            )
+          }
+        >
+          Export this report to CSV
+        </button>
+      </CsvGate>
     </section>
   );
 }
@@ -770,22 +784,24 @@ function RetentionReport({
         columnLabels={short}
         cells={cells}
       />
-      <button
-        type="button"
-        className="report-export"
-        onClick={() =>
-          onExportCsv(
-            "retention",
-            ["Voted in", ...ret.labels],
-            ret.rows.map((row, i) => [
-              ret.labels[i],
-              ...row.map((c) => c.share.toFixed(4)),
-            ]),
-          )
-        }
-      >
-        Export this report to CSV
-      </button>
+      <CsvGate>
+        <button
+          type="button"
+          className="report-export"
+          onClick={() =>
+            onExportCsv(
+              "retention",
+              ["Voted in", ...ret.labels],
+              ret.rows.map((row, i) => [
+                ret.labels[i],
+                ...row.map((c) => c.share.toFixed(4)),
+              ]),
+            )
+          }
+        >
+          Export this report to CSV
+        </button>
+      </CsvGate>
     </section>
   );
 }
@@ -911,19 +927,21 @@ function ParticipationReport({
       </p>
       <BarList data={habit} onPick={habitPick} />
 
-      <button
-        type="button"
-        className="report-export"
-        onClick={() =>
-          onExportCsv(
-            "participation-profile",
-            ["Elections voted in", "Voters"],
-            prof.byCount.map((c, k) => [k, c]).filter(([k]) => Number(k) > 0),
-          )
-        }
-      >
-        Export this report to CSV
-      </button>
+      <CsvGate>
+        <button
+          type="button"
+          className="report-export"
+          onClick={() =>
+            onExportCsv(
+              "participation-profile",
+              ["Elections voted in", "Voters"],
+              prof.byCount.map((c, k) => [k, c]).filter(([k]) => Number(k) > 0),
+            )
+          }
+        >
+          Export this report to CSV
+        </button>
+      </CsvGate>
     </section>
   );
 }
@@ -1022,25 +1040,27 @@ function GeographyReport({
           {showAll ? "Show the top 12" : `Show all ${rows.length}`}
         </button>
       )}
-      <button
-        type="button"
-        className="report-export"
-        onClick={() =>
-          onExportCsv(
-            `participation-by-${placeKey}`,
-            [placeKey === "precinct" ? "Precinct" : "Jurisdiction", "On file", "Mean rate", "Voted 80%+", "Voted once"],
-            rows.map((r) => [
-              r.name,
-              r.onFile,
-              r.meanRate.toFixed(4),
-              r.faithful,
-              r.onceOnly,
-            ]),
-          )
-        }
-      >
-        Export this report to CSV
-      </button>
+      <CsvGate>
+        <button
+          type="button"
+          className="report-export"
+          onClick={() =>
+            onExportCsv(
+              `participation-by-${placeKey}`,
+              [placeKey === "precinct" ? "Precinct" : "Jurisdiction", "On file", "Mean rate", "Voted 80%+", "Voted once"],
+              rows.map((r) => [
+                r.name,
+                r.onFile,
+                r.meanRate.toFixed(4),
+                r.faithful,
+                r.onceOnly,
+              ]),
+            )
+          }
+        >
+          Export this report to CSV
+        </button>
+      </CsvGate>
     </section>
   );
 }
@@ -1153,19 +1173,21 @@ function RegistrationReport({
         </>
       )}
 
-      <button
-        type="button"
-        className="report-export"
-        onClick={() =>
-          onExportCsv(
-            "registration-cohorts",
-            ["Cohort", "On file", "Mean rate"],
-            cohortRows.map((c) => [c.label, c.onFile, c.meanRate.toFixed(4)]),
-          )
-        }
-      >
-        Export this report to CSV
-      </button>
+      <CsvGate>
+        <button
+          type="button"
+          className="report-export"
+          onClick={() =>
+            onExportCsv(
+              "registration-cohorts",
+              ["Cohort", "On file", "Mean rate"],
+              cohortRows.map((c) => [c.label, c.onFile, c.meanRate.toFixed(4)]),
+            )
+          }
+        >
+          Export this report to CSV
+        </button>
+      </CsvGate>
     </section>
   );
 }
