@@ -24,6 +24,12 @@ export interface ScheduledJobsView {
   load?: (fresh: boolean) => Promise<SchedulesResponse>;
   /** ...or a History view over Statehouse's run log. */
   history?: (fresh: boolean) => Promise<HistoryResponse>;
+  /** ...or a tab the app draws itself (1.2.0) - StatehouseUI's "This machine"
+   *  tab over Windows Task Scheduler. It loads, refreshes and reports on its
+   *  own; the dialog only gives it the frame, the tab and the footer. */
+  render?: () => ReactNode;
+  /** Footer for this view, in place of the dialog's (the default one is about GitHub cron). */
+  footer?: ReactNode;
   emptyText?: ReactNode;
 }
 
@@ -94,7 +100,7 @@ export default function ScheduledJobsDialog({ title = "Scheduled jobs", views, i
   const [now, setNow] = useState(Date.now());
 
   const load = useCallback(async (fresh: boolean) => {
-    if (!view) return;
+    if (!view || view.render) return;
     setBusy("load");
     try {
       if (view.history) {
@@ -110,7 +116,7 @@ export default function ScheduledJobsDialog({ title = "Scheduled jobs", views, i
     } finally { setBusy(null); setNow(Date.now()); }
   }, [view]);
 
-  const loaded = view ? (view.history ? !!hist[view.id] : !!data[view.id]) : true;
+  const loaded = view ? (view.render ? true : view.history ? !!hist[view.id] : !!data[view.id]) : true;
   useEffect(() => { if (view && !loaded) load(false); }, [view, loaded, load]);
 
   useEffect(() => {
@@ -119,7 +125,7 @@ export default function ScheduledJobsDialog({ title = "Scheduled jobs", views, i
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  const current = view && !view.history ? data[view.id] : undefined;
+  const current = view && !view.history && !view.render ? data[view.id] : undefined;
   const history = view?.history ? hist[view.id] : undefined;
   const checked = current?.generated || history?.generated;
   const jobs = current?.jobs ?? [];
@@ -172,9 +178,11 @@ export default function ScheduledJobsDialog({ title = "Scheduled jobs", views, i
           )}
           <span style={{ flex: 1 }} />
           {checked && <span className="sj-muted sj-small">checked {new Date(checked).toLocaleTimeString()}</span>}
-          <button className="sj-btn" onClick={() => load(true)} title="Ask GitHub again" disabled={busy !== null}>
-            {busy === "load" ? "…" : "↻"}
-          </button>
+          {!view?.render && (
+            <button className="sj-btn" onClick={() => load(true)} title="Ask GitHub again" disabled={busy !== null}>
+              {busy === "load" ? "…" : "↻"}
+            </button>
+          )}
           <button className="sj-close" onClick={onClose} aria-label="Close">{"✕"}</button>
         </div>
 
@@ -191,8 +199,9 @@ export default function ScheduledJobsDialog({ title = "Scheduled jobs", views, i
         )}
         {view?.note && <div className="sj-viewnote">{view.note}</div>}
 
+        {view?.render && view.render()}
         {view?.history && <HistoryPanel data={history} now={now} />}
-        {!view?.history && !current && <div className="sj-note">Asking GitHub{"…"}</div>}
+        {!view?.history && !view?.render && !current && <div className="sj-note">Asking GitHub{"…"}</div>}
         {current?.error && <div className="sj-note sj-bad">{current.error}</div>}
         {current?.errors?.map((e) => (
           <div key={e.fullName} className="sj-note sj-warn">{"⚠"} {e.fullName}: {e.error}</div>
@@ -236,7 +245,7 @@ export default function ScheduledJobsDialog({ title = "Scheduled jobs", views, i
 
         {note && <div className={`sj-note ${note.ok ? "sj-good" : "sj-bad"}`}>{note.text}</div>}
         <div className="sj-foot">
-          {footer ?? <>GitHub cron is UTC; times here are Eastern and move an hour with DST. Scheduled runs often start
+          {view?.footer ?? footer ?? <>GitHub cron is UTC; times here are Eastern and move an hour with DST. Scheduled runs often start
             late - hours late is common - and busy periods can drop one. A schedule is changed by editing the workflow file
             ({"✎"}) and committing - this panel only enables, disables and dispatches. Public repos with no commit
             for 60 days get their schedules switched off by GitHub; forks start with them off.</>}

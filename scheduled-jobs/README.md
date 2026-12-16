@@ -69,6 +69,12 @@ import ScheduledJobsDialog from "./vendor/scheduled-jobs/ScheduledJobsDialog";
 
 Several `views` give tabs (the Student app: Class + My forks).
 
+A view with `render` instead of `load` / `history` is a tab the app draws itself
+(UI 1.2.0): the dialog supplies the frame, the tab and the footer (`footer` on the
+view replaces the GitHub-cron one). StatehouseUI uses it for "This machine" - the
+Windows Task Scheduler jobs on the PC it runs on (its own `server/local-tasks.mjs`;
+nothing Windows-specific lives in this library).
+
 UI 1.1.2: the table resets `white-space`, `text-transform` and `cursor` on its
 own cells, so a host's bare `th`/`td` rules (StatehouseUI's grid uses
 `white-space: nowrap`) can no longer push the State and button columns off the
