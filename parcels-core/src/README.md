@@ -16,6 +16,13 @@ formatting, CSV export, canvas rendering, and the shared hooks and types.
 
 Also `scripts/vendor/parcels-core/` — the build-pipeline half.
 
+Links into a parcels app (both read once, when the parcels load):
+
+- `data/deepLink.ts` (1.11.0): `?q=<address or parcel #>&lat=&lon=` runs a search.
+- `data/filterLink.ts` (1.12.0): `?class=agricultural&minacres=10` sets where the class, acreage and
+  value filters start. The app calls `readFilterLink` and `startingClasses` in the effect that ticks
+  the classes; a repo that vendors 1.12.0 without that App.tsx change simply ignores the link.
+
 ## What is NOT in here
 
 Everything county-specific, which the app keeps:
