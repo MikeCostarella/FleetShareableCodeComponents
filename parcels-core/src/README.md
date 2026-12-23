@@ -23,6 +23,28 @@ Links into a parcels app (both read once, when the parcels load):
   value filters start. The app calls `readFilterLink` and `startingClasses` in the effect that ticks
   the classes; a repo that vendors 1.12.0 without that App.tsx change simply ignores the link.
 
+View tabs and reports (1.13.0), the first drawn components in the library:
+
+- `data/viewLink.ts`: the tab and report address. `#/view/list`, `#/report/classes?sortedby=value&dir=down`,
+  and the same with no `#` for Copy link (`?report=classes&sortedby=value&dir=down`). The app calls
+  `adoptViewLink()` in `main.tsx` before it renders, and keeps its tab in the address with
+  `parseViewHash` / `viewHash`. It leaves the two older links alone in the `?` part.
+- `data/reports.ts`: what each report is and how its rows are worked out (by jurisdiction, class,
+  land-use code, taxing district; highest value, largest, latest sales, not on the map). Built from
+  the parcels the app's filters leave. No owner names.
+- `data/filterWords.ts`: the filters in force, in words: one part per filter for the strip's chips,
+  and one line for the note above a report.
+- `components/ViewTabs.tsx`, `components/FilterStrip.tsx`, `components/ReportsView.tsx`,
+  `components/views.css`: the tab bar, the fleet's filter strip (Filters button, search box, a chip
+  per filter that is on, Copy link, Clear all; the button opens the app's slide-out Filters panel,
+  because a county's jurisdictions do not fit inside a strip) and the Reports tab. They are here, not in each app, because they are the same in every county and
+  88 hand copies would drift. They read only `COUNTY_NAME` and `HAS_VALUATION` from the app. The
+  app passes in its parcels, its filters in words, the CSV switch, and what a row click does.
+  A repo that vendors 1.13.0 without the App.tsx change is unaffected: nothing imports them.
+- `components/FitCounty.tsx`: opens the map framed on the whole county for any window size (the
+  fleet's FitOhio, for one county), in place of a fixed centre and zoom. Goes inside the app's
+  MapContainer, which also takes `zoomSnap={0.25} zoomDelta={0.5}`.
+
 ## What is NOT in here
 
 Everything county-specific, which the app keeps:
