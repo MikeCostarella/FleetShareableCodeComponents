@@ -45,6 +45,10 @@ View tabs and reports (1.13.0), the first drawn components in the library:
   fleet's FitOhio, for one county), in place of a fixed centre and zoom. Goes inside the app's
   MapContainer, which also takes `zoomSnap={0.25} zoomDelta={0.5}`.
 
+1.13.1: `data/filterPoints.ts` keeps a parcel with a blank taxing district when "Unassigned" is
+ticked. The Filters panel lists the blanks under that name, but the filter compared the raw blank,
+so a county with some blank districts dropped those parcels with nothing filtered.
+
 ## What is NOT in here
 
 Everything county-specific, which the app keeps:

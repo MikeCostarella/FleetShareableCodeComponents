@@ -22,6 +22,8 @@ export interface RangeFilter {
  * - `selectedTaxDistricts`: keep a parcel only when its taxing district is in the
  *   set. Counties whose Auditor publishes no taxing district leave
  *   `Parcel.taxingDistrict` empty and simply never pass this filter a set.
+ *   A parcel with a blank district also passes when the set holds "Unassigned",
+ *   the name `taxingDistrictCounts` gives the blanks in the Filters panel (1.13.1).
  *
  * When a selection is undefined/blank that dimension is not filtered. All apply
  * together (AND).
@@ -260,7 +262,17 @@ export function matches(
 ): boolean {
   if (selectedTypes && !selectedTypes.has(p.type)) return false;
   if (selectedJurisdictions && !selectedJurisdictions.has(p.jurisdiction)) return false;
-  if (selectedTaxDistricts && !selectedTaxDistricts.has(p.taxingDistrict)) return false;
+  // A blank district is listed in the Filters panel as "Unassigned" (loadPoints.ts
+  // taxingDistrictCounts), so the set holds that name, not "". Until 1.13.1 only the
+  // raw value was compared, and a county with some blank districts lost those parcels
+  // even with every district ticked (Mahoning: 1,789 of 160,763, found 23 Dec 2026).
+  // The raw "" still matches too: a Reports row click filters on the value as carried.
+  if (
+    selectedTaxDistricts &&
+    !selectedTaxDistricts.has(p.taxingDistrict) &&
+    !(p.taxingDistrict === "" && selectedTaxDistricts.has("Unassigned"))
+  )
+    return false;
   if (range) {
     if (range.minValue != null && p.totalMarket < range.minValue) return false;
     if (range.maxValue != null && p.totalMarket > range.maxValue) return false;

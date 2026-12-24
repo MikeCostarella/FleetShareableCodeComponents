@@ -240,6 +240,20 @@ describe("taxing-district filter", () => {
     expect(out.map((p) => p.parcelNumber)).toEqual(["A-1"]);
   });
 
+  // 1.13.1: the Filters panel lists blank districts as "Unassigned" (taxingDistrictCounts),
+  // so "every district ticked" is a set holding that name. It has to keep the blanks.
+  it("keeps parcels with no district when \"Unassigned\" is in the set", () => {
+    const out = filterPoints([a, b, none], undefined, undefined, undefined, "", false, new Set(["MEIGS TWP", "TIFFIN TWP", "Unassigned"]));
+    expect(out).toHaveLength(3);
+  });
+
+  it("keeps only the blanks when \"Unassigned\" alone is selected, or the raw blank", () => {
+    for (const name of ["Unassigned", ""]) {
+      const out = filterPoints([a, b, none], undefined, undefined, undefined, "", false, new Set([name]));
+      expect(out.map((p) => p.parcelNumber)).toEqual(["C-1"]);
+    }
+  });
+
   it("combines with the other dimensions (AND)", () => {
     const rich = parcel({ parcelNumber: "D-1", taxingDistrict: "MEIGS TWP", totalMarket: 500000 });
     const poor = parcel({ parcelNumber: "E-1", taxingDistrict: "MEIGS TWP", totalMarket: 1000 });
