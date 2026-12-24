@@ -61,6 +61,12 @@ publishes no Auditor figures. A county with every report shows no note and is un
 1.14.1: a ranking row has no class-colour dot where the county has no land-use codes (every dot
 was the same grey and meant nothing). Counties with codes are unchanged.
 
+1.14.2: `data/boundaries.ts` no longer outlines a neighbouring city that only shares the county
+line (Hudson, Stow and Reminderville on Portage; Irondale on Columbiana). Each outline vertex is
+moved 30 m toward the place's Census internal point before it is tested against the county
+(`straddlesCounty`), so vertices on the line fall outside; the 10% share is no longer applied, which
+also brings back Salem on Mahoning. Checked against TIGERweb for the five upgraded counties.
+
 ## What is NOT in here
 
 Everything county-specific, which the app keeps:

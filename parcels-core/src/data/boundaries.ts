@@ -58,8 +58,8 @@ import { pointInGeometry } from "./pointInPolygon";
  * internal point is on the Erie side, and a strict internal-point rule would
  * erase a city that really is partly there. Delaware has the same situation
  * with Westerville, Columbus and Dublin, all of which cross the Franklin line
- * northward into this county. So a place also survives if a real share of
- * its outline is inside — see VERTEX_SHARE below.
+ * northward into this county. So a place also survives if part of its
+ * outline is really inside — see VERTEX_SHARE and the 1.14.2 note below it.
  */
 const TIGER_BASE =
   "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Places_CouSub_ConCity_SubMCD/MapServer";
@@ -113,6 +113,61 @@ const COUNTY_ONLY_FIPS = COUNTY_FIPS.slice(2);
  */
 const VERTEX_SHARE = 0.1;
 const VERTEX_MIN = 8;
+
+/**
+ * 1.14.2: THE SHARE DID NOT SEPARATE THEM. Portage drew Hudson, Stow and Reminderville, three
+ * Summit County cities that only share its west line, and Columbiana drew Irondale (Jefferson).
+ * Measured against TIGERweb on 24 Dec 2026: 90 of Hudson's 337 outline vertices, 108 of Stow's
+ * 533 and 35 of Reminderville's 133 lie exactly on the county line and tested "inside", so each
+ * cleared both the share and the count. A long shared border IS a real share of an outline.
+ *
+ * What does separate them: before testing a vertex, move it NUDGE_M metres toward the place's own
+ * Census internal point. A vertex on the county line moves into the place, away from the county,
+ * and now tests outside; a vertex genuinely inside the county stays inside. With the nudge the
+ * four neighbours above count 0, and the real straddlers stay far above VERTEX_MIN: Tallmadge 155,
+ * Mogadore 125, Minerva 95, Youngstown 134, Alliance 44, Washingtonville 27, Columbiana city 75.
+ *
+ * With the nudge the share is no longer what guards against a bordering city, so it is not
+ * applied: after it Alliance (44 of 574) and Columbiana city (75 of 778) in Mahoning fall under
+ * 10% though both really cross the line, and Salem (17 of 735), which the share always wrongly
+ * dropped there, is kept. The count alone decides. VERTEX_SHARE is still used when a place has
+ * no internal point to nudge toward, where the test is the pre-1.14.2 one.
+ */
+const NUDGE_M = 30;
+/** Metres per degree of latitude; longitude is scaled by cos(latitude). */
+const M_PER_DEG = 111_320;
+
+/**
+ * Whether a place whose internal point is NOT in the county still belongs on the county's map:
+ * true when at least VERTEX_MIN of its outline vertices, each moved NUDGE_M metres toward the
+ * place's internal point, fall inside the county. `inside` is the county test.
+ * Exported for the tests; fetchBoundary is the only caller.
+ */
+export function straddlesCounty(
+  outline: number[][],
+  internal: { lon: number; lat: number } | null,
+  inside: (lon: number, lat: number) => boolean,
+): boolean {
+  if (outline.length === 0) return false;
+  if (!internal) {
+    let n = 0;
+    for (const [lon, lat] of outline) if (inside(lon, lat)) n++;
+    return n >= VERTEX_MIN && n / outline.length >= VERTEX_SHARE;
+  }
+  const mPerDegLon = M_PER_DEG * Math.cos((internal.lat * Math.PI) / 180);
+  let n = 0;
+  for (const [lon, lat] of outline) {
+    const dx = (internal.lon - lon) * mPerDegLon;
+    const dy = (internal.lat - lat) * M_PER_DEG;
+    const d = Math.hypot(dx, dy);
+    // A vertex nearer the internal point than the nudge is moved onto it, not past it.
+    const t = d > 0 ? Math.min(NUDGE_M, d) / d : 0;
+    if (inside(lon + (internal.lon - lon) * t, lat + (internal.lat - lat) * t)) {
+      if (++n >= VERTEX_MIN) return true;
+    }
+  }
+  return false;
+}
 
 /** Every [lon,lat] vertex of a Polygon/MultiPolygon, outer rings and holes. */
 function vertices(f: Feature): number[][] {
@@ -255,14 +310,12 @@ export async function fetchBoundary(
 
     if (haveInternalPoint && insideMask(lon, lat, mask)) return true;
 
-    // Straddler check: is a real share of the outline actually in the county?
-    const vs = vertices(f);
-    if (vs.length === 0) return false;
-    let inside = 0;
-    for (const [vlon, vlat] of vs) {
-      if (insideMask(vlon, vlat, mask)) inside++;
-    }
-    return inside >= VERTEX_MIN && inside / vs.length >= VERTEX_SHARE;
+    // Straddler check: is part of the place actually in the county, and not just along its line?
+    return straddlesCounty(
+      vertices(f),
+      haveInternalPoint ? { lon, lat } : null,
+      (vlon, vlat) => insideMask(vlon, vlat, mask),
+    );
   };
 
   const kept = (places.features as Feature[]).filter(keep);
