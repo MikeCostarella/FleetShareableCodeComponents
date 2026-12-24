@@ -4,7 +4,7 @@ import { COUNTY_NAME, HAS_VALUATION } from "../../../config/county";
 import { copyToClipboard } from "../data/clipboard";
 import { money } from "../data/format";
 import {
-  availableReports, buildReport, defaultDir, dirWords, downloadCsv, reportCsv, ROW_CAP, sortRows,
+  availableReports, buildReport, defaultDir, dirWords, downloadCsv, missingReports, reportCsv, ROW_CAP, sortRows,
   type Cell, type ReportCol, type ReportRow, type RowGroup,
 } from "../data/reports";
 import type { ReportId, SortDir } from "../data/viewLink";
@@ -43,6 +43,12 @@ interface ReportsViewProps<P extends Parcel> {
    * (components/FilterStrip.tsx), which carries the one Copy link for every tab.
    */
   shareLink?: () => string;
+  /**
+   * A county whose app has the reports this one's data cannot fill, linked from the note that
+   * lists them (1.14.0): { county: "Mahoning", url: ".../MahoningCountyParcels/#/report/classes" }.
+   * Leave it out and the note has no link. A county with every report shows no note at all.
+   */
+  missingExample?: { county: string; url: string };
 }
 
 const DASH = <span className="rp-muted">&mdash;</span>;
@@ -62,10 +68,12 @@ function show(v: Cell | undefined, col: ReportCol, rankOf?: number) {
 const isNum = (c: ReportCol) => c.kind !== "text" && c.kind !== "date";
 
 export default function ReportsView<P extends Parcel>({
-  points, all, report, sortBy, sortDir, onReport, onSort, onOpenParcel, onOpenGroup, canOpenGroup, filterText, csvOn, shareLink,
+  points, all, report, sortBy, sortDir, onReport, onSort, onOpenParcel, onOpenGroup, canOpenGroup, filterText, csvOn, shareLink, missingExample,
 }: ReportsViewProps<P>) {
   const [copied, setCopied] = useState(false);
   const defs = useMemo(() => availableReports(all, HAS_VALUATION), [all]);
+  // The reports this county's data cannot fill, and what each is waiting for.
+  const missing = useMemo(() => missingReports(all, HAS_VALUATION), [all]);
   // A link to a report this county does not have (taxing districts where none are published)
   // opens the first report instead of an empty page.
   const id = defs.some((d) => d.id === report) ? report : defs[0].id;
@@ -132,6 +140,25 @@ export default function ReportsView<P extends Parcel>({
       <p className="rp-blurb">
         <b>{COUNTY_NAME} County: {def.label}.</b> {def.blurb}
       </p>
+      {missing.length > 0 && (
+        <p className="rp-blurb" title={`These reports are built from figures in the County Auditor's property records. The parcel file this app has for ${COUNTY_NAME} County does not carry them, so the reports are left out instead of being shown empty. They appear here by themselves once the file has the figures`}>
+          <b>Not in {COUNTY_NAME} County&rsquo;s parcel data:</b>{" "}
+          {missing.map((m, i) => (
+            <span key={m.what}>
+              {i > 0 ? "; " : ""}{m.what} ({m.reports.map((d) => d.label).join(", ")})
+            </span>
+          ))}
+          . Those reports are left out here and appear once the parcel file carries the County Auditor&rsquo;s figures.
+          {missingExample && (
+            <>
+              {" "}
+              <a className="rp-link" href={missingExample.url} target="_blank" rel="noreferrer" title={`Open the ${missingExample.county} County Parcels app on its Reports tab, where the Auditor's data fills every report`}>
+                See them for {missingExample.county} County &#8599;
+              </a>
+            </>
+          )}
+        </p>
+      )}
       {filterText ? (
         <p className="report-filter" role="status">
           This report is filtered like the Map and the Parcels List: <b>{points.length.toLocaleString("en-US")}</b> of {all.length.toLocaleString("en-US")} parcels ({filterText}).

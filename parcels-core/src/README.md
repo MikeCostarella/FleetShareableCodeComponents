@@ -49,6 +49,15 @@ View tabs and reports (1.13.0), the first drawn components in the library:
 ticked. The Filters panel lists the blanks under that name, but the filter compared the raw blank,
 so a county with some blank districts dropped those parcels with nothing filtered.
 
+1.14.0: the Reports tab follows what the county's parcel file carries. `data/reports.ts`
+(`dataHave`, `availableReports`) leaves out By class and By land-use code where no parcel has a
+land-use code (each was a single row holding every parcel), as it already left out taxing districts,
+values and sales, and its rankings drop the Class and Last sale columns where there is nothing to put
+in them. `missingReports` says what is left out and why, and `components/ReportsView.tsx` shows that
+as a note ("Not in X County's parcel data: land-use codes (By class, By land-use code); ...") with an
+optional link to a county that has them (`missingExample`). Found on Columbiana, whose open GIS
+publishes no Auditor figures. A county with every report shows no note and is unchanged.
+
 ## What is NOT in here
 
 Everything county-specific, which the app keeps:

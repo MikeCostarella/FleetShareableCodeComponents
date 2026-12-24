@@ -92,17 +92,57 @@ const DEFS: Record<ReportId, ReportDef> = {
     blurb: "Parcels in the Auditor's data that have no location here, so they are in the Parcels List but cannot be drawn on the Map. Click a row for the parcel's details." },
 };
 
-/** The reports this county has, in tab order. A report its data cannot fill is left out. */
+/**
+ * What the county's parcel file carries beyond number, address, acreage and position. It decides
+ * which reports the county gets and which columns its rankings show (1.14.0).
+ */
+export interface DataHave { codes: boolean; taxing: boolean; sales: boolean; valuation: boolean }
+
+export function dataHave(all: Parcel[], hasValuation: boolean): DataHave {
+  let codes = false, taxing = false, sales = false;
+  for (const p of all) {
+    if (p.landUse) codes = true;
+    if (p.taxingDistrict) taxing = true;
+    if (p.saleDate) sales = true;
+    if (codes && taxing && sales) break;
+  }
+  return { codes, taxing, sales, valuation: hasValuation };
+}
+
+/**
+ * The reports this county has, in tab order. A report its data cannot fill is left out: By class
+ * and By land-use code where no parcel has a land-use code (they would each be one row, "Other"
+ * and "(none)", holding every parcel: Columbiana, 24 Dec 2026), By taxing district where there are
+ * no districts, Highest value where there is no valuation, Latest sales where there are no dates.
+ */
 export function availableReports(all: Parcel[], hasValuation: boolean): ReportDef[] {
-  const anyTax = all.some((p) => p.taxingDistrict !== "");
-  const anySale = all.some((p) => p.saleDate !== "");
-  const ids: ReportId[] = ["jurisdictions", "classes", "landuse"];
-  if (anyTax) ids.push("taxing");
-  if (hasValuation) ids.push("value");
+  const have = dataHave(all, hasValuation);
+  const ids: ReportId[] = ["jurisdictions"];
+  if (have.codes) ids.push("classes", "landuse");
+  if (have.taxing) ids.push("taxing");
+  if (have.valuation) ids.push("value");
   ids.push("acres");
-  if (anySale) ids.push("sales");
+  if (have.sales) ids.push("sales");
   ids.push("unmapped");
   return ids.map((id) => DEFS[id]);
+}
+
+/** A kind of figure the county's parcel file lacks, and the reports left out for want of it. */
+export interface MissingData { what: string; reports: ReportDef[] }
+
+/**
+ * What availableReports left out and why, for the note the Reports tab shows, so a missing
+ * report reads as "the county's data does not have this" and not as an app with fewer reports.
+ * Empty for a county with everything.
+ */
+export function missingReports(all: Parcel[], hasValuation: boolean): MissingData[] {
+  const have = dataHave(all, hasValuation);
+  const out: MissingData[] = [];
+  if (!have.codes) out.push({ what: "land-use codes", reports: [DEFS.classes, DEFS.landuse] });
+  if (!have.taxing) out.push({ what: "taxing districts", reports: [DEFS.taxing] });
+  if (!have.valuation) out.push({ what: "market values", reports: [DEFS.value] });
+  if (!have.sales) out.push({ what: "sale dates", reports: [DEFS.sales] });
+  return out;
 }
 
 const num = (n: number): number => (Number.isFinite(n) ? n : 0);
@@ -166,18 +206,22 @@ export function countyRanks<P extends Parcel>(all: P[], measure: (p: P) => numbe
   return { rank, of: have.length };
 }
 
-function parcelCols(hasValuation: boolean, rankTip: string | null): ReportCol[] {
+/** A ranking's columns. Class and Last sale are left out where the county has nothing to put in them. */
+function parcelCols(have: DataHave, rankTip: string | null): ReportCol[] {
+  const hasValuation = have.valuation;
   const cols: ReportCol[] = [];
   if (rankTip) cols.push({ key: "countyrank", label: "County #", kind: "rank", tip: rankTip });
   cols.push(
     { key: "parcel", label: "Parcel #", kind: "text", tip: "The parcel number as the Auditor prints it." },
     { key: "address", label: "Address", kind: "text", tip: "The parcel's street address. Vacant land often has none." },
-    { key: "class", label: "Class", kind: "text", tip: "The major class, from the first digit of the land-use code." },
+  );
+  if (have.codes) cols.push({ key: "class", label: "Class", kind: "text", tip: "The major class, from the first digit of the land-use code." });
+  cols.push(
     { key: "jurisdiction", label: "Jurisdiction", kind: "text", tip: "The city, village or township the parcel is in." },
     { key: "acres", label: "Acres", kind: "acres", tip: "The Auditor's acreage for the parcel." },
   );
   if (hasValuation) cols.push({ key: "value", label: "Market value", kind: "money", tip: "Total market value: land plus buildings." });
-  cols.push({ key: "sale", label: "Last sale", kind: "date", tip: "The most recent sale date on the Auditor's books." });
+  if (have.sales) cols.push({ key: "sale", label: "Last sale", kind: "date", tip: "The most recent sale date on the Auditor's books." });
   return cols;
 }
 
@@ -205,6 +249,7 @@ function parcelRow<P extends Parcel>(p: P, i: number, hasValuation: boolean, ran
 export function buildReport<P extends Parcel>(id: ReportId, filtered: P[], all: P[], hasValuation: boolean, today: string): Report<P> {
   const def = DEFS[id];
   const n = filtered.length;
+  const carries = dataHave(all, hasValuation);
 
   if (id === "jurisdictions" || id === "taxing") {
     const tax = id === "taxing";
@@ -257,7 +302,7 @@ export function buildReport<P extends Parcel>(id: ReportId, filtered: P[], all: 
     const rankTip = `The parcel's place among all ${rank.of.toLocaleString("en-US")} parcels in the county with ${id === "value" ? "a market value" : "an acreage"} on file, where 1 is the ${id === "value" ? "highest" : "largest"}. It does not change when the list is filtered. Equal ${id === "value" ? "values" : "acreages"} share a place.`;
     const left = n - have.length;
     return {
-      def, cols: parcelCols(hasValuation, rankTip), rows: have.slice(0, ROW_CAP).map((p, i) => parcelRow(p, i, hasValuation, rank)), total: have.length, rankOf: rank.of,
+      def, cols: parcelCols(carries, rankTip), rows: have.slice(0, ROW_CAP).map((p, i) => parcelRow(p, i, hasValuation, rank)), total: have.length, rankOf: rank.of,
       note: left ? `${left.toLocaleString("en-US")} parcel${left === 1 ? " has" : "s have"} no ${id === "value" ? "market value" : "acreage"} on file and ${left === 1 ? "is" : "are"} not ranked.` : "",
     };
   }
@@ -267,7 +312,7 @@ export function buildReport<P extends Parcel>(id: ReportId, filtered: P[], all: 
     const have = sold.filter((p) => p.saleDate <= today).sort((a, b) => b.saleDate.localeCompare(a.saleDate) || a.parcelNumber.localeCompare(b.parcelNumber));
     const future = sold.length - have.length;
     return {
-      def, cols: parcelCols(hasValuation, null), rows: have.slice(0, ROW_CAP).map((p, i) => parcelRow(p, i, hasValuation)), total: have.length,
+      def, cols: parcelCols(carries, null), rows: have.slice(0, ROW_CAP).map((p, i) => parcelRow(p, i, hasValuation)), total: have.length,
       note: future ? `${future.toLocaleString("en-US")} parcel${future === 1 ? " has" : "s have"} a sale date in the future in the Auditor's data and ${future === 1 ? "is" : "are"} left out.` : "",
     };
   }
@@ -275,7 +320,7 @@ export function buildReport<P extends Parcel>(id: ReportId, filtered: P[], all: 
   // unmapped
   const have = filtered.filter((p) => !p.hasCoord).sort((a, b) => a.parcelNumber.localeCompare(b.parcelNumber));
   return {
-    def, cols: parcelCols(hasValuation, null), rows: have.slice(0, ROW_CAP).map((p, i) => parcelRow(p, i, hasValuation)), total: have.length,
+    def, cols: parcelCols(carries, null), rows: have.slice(0, ROW_CAP).map((p, i) => parcelRow(p, i, hasValuation)), total: have.length,
     note: n ? `${have.length.toLocaleString("en-US")} of ${n.toLocaleString("en-US")} parcels (${((have.length / n) * 100).toFixed(1)}%) have no location.` : "",
   };
 }

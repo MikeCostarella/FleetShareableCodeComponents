@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Parcel } from "../types/point";
-import { availableReports, buildReport, countyRanks, reportCsv, ROW_CAP, sortRows } from "./reports";
+import { availableReports, buildReport, countyRanks, missingReports, reportCsv, ROW_CAP, sortRows } from "./reports";
 
 let seq = 0;
 function parcel(over: Partial<Parcel>): Parcel {
@@ -27,6 +27,43 @@ describe("availableReports", () => {
   });
   it("leaves out Highest value where the county has no valuation", () => {
     expect(availableReports(all, false).map((d) => d.id)).not.toContain("value");
+  });
+});
+
+// A county whose open data has no Auditor figures: number, address, acreage and position only
+// (Columbiana, 24 Dec 2026).
+const bare = (over: Partial<Parcel>) => parcel({ landUse: "", type: 0, taxingDistrict: "", totalMarket: 0, totalAssessed: 0, saleDate: "", ...over });
+const lot = bare({ jurisdiction: "Lisbon", acres: 0.2 });
+const field = bare({ jurisdiction: "Center Township", acres: 60 });
+const lost = bare({ jurisdiction: "Unassigned", acres: 3, hasCoord: false });
+const thin = [lot, field, lost];
+
+describe("a county with no Auditor figures (1.14.0)", () => {
+  it("leaves out the reports it cannot fill instead of showing one-row reports", () => {
+    expect(availableReports(thin, false).map((d) => d.id)).toEqual(["jurisdictions", "acres", "unmapped"]);
+  });
+  it("says what is missing and which reports wait for it", () => {
+    expect(missingReports(thin, false).map((m) => [m.what, m.reports.map((d) => d.id)])).toEqual([
+      ["land-use codes", ["classes", "landuse"]],
+      ["taxing districts", ["taxing"]],
+      ["market values", ["value"]],
+      ["sale dates", ["sales"]],
+    ]);
+  });
+  it("has nothing missing where the county publishes everything", () => {
+    expect(missingReports(all, true)).toEqual([]);
+    expect(missingReports([house, shop], true).map((m) => m.what)).toEqual(["taxing districts"]);
+  });
+  it("drops the Class and Last sale columns from its rankings, and keeps them elsewhere", () => {
+    expect(buildReport("acres", thin, thin, false, TODAY).cols.map((c) => c.key)).toEqual(["countyrank", "parcel", "address", "jurisdiction", "acres"]);
+    expect(buildReport("unmapped", thin, thin, false, TODAY).cols.map((c) => c.key)).toEqual(["parcel", "address", "jurisdiction", "acres"]);
+    expect(buildReport("acres", all, all, true, TODAY).cols.map((c) => c.key)).toEqual(["countyrank", "parcel", "address", "class", "jurisdiction", "acres", "value", "sale"]);
+  });
+  it("still totals its jurisdictions and ranks its largest parcels", () => {
+    const j = buildReport("jurisdictions", thin, thin, false, TODAY);
+    expect(j.rows.map((x) => x.vals.name).sort()).toEqual(["Center Township", "Lisbon", "Unassigned"]);
+    expect(j.cols.map((c) => c.key)).toEqual(["name", "parcels", "share", "acres"]);
+    expect(buildReport("acres", thin, thin, false, TODAY).rows.map((x) => x.vals.parcel)).toEqual([field.parcelNumber, lost.parcelNumber, lot.parcelNumber]);
   });
 });
 
@@ -113,8 +150,10 @@ describe("sortRows", () => {
   });
   it("puts blanks last both ways", () => {
     const v = buildReport("acres", all, all, true, TODAY);
-    expect(sortRows(v.rows, v.cols, "value", "up").at(-1)?.parcel).toBe(farm2);
-    expect(sortRows(v.rows, v.cols, "value", "down").at(-1)?.parcel).toBe(farm2);
+    // Not .at(-1): the apps compile for ES2020, where it is a type error (Ashtabula's tsc --noEmit).
+    const last = <T,>(xs: T[]): T | undefined => xs[xs.length - 1];
+    expect(last(sortRows(v.rows, v.cols, "value", "up"))?.parcel).toBe(farm2);
+    expect(last(sortRows(v.rows, v.cols, "value", "down"))?.parcel).toBe(farm2);
   });
 });
 
