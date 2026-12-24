@@ -59,6 +59,11 @@ describe("a county with no Auditor figures (1.14.0)", () => {
     expect(buildReport("unmapped", thin, thin, false, TODAY).cols.map((c) => c.key)).toEqual(["parcel", "address", "jurisdiction", "acres"]);
     expect(buildReport("acres", all, all, true, TODAY).cols.map((c) => c.key)).toEqual(["countyrank", "parcel", "address", "class", "jurisdiction", "acres", "value", "sale"]);
   });
+  it("draws no class dot on its ranking rows, where every dot would be the same grey (1.14.1)", () => {
+    expect(buildReport("acres", thin, thin, false, TODAY).rows.every((r) => r.dot === undefined)).toBe(true);
+    expect(buildReport("unmapped", thin, thin, false, TODAY).rows.every((r) => r.dot === undefined)).toBe(true);
+    expect(buildReport("acres", all, all, true, TODAY).rows.every((r) => typeof r.dot === "string")).toBe(true);
+  });
   it("still totals its jurisdictions and ranks its largest parcels", () => {
     const j = buildReport("jurisdictions", thin, thin, false, TODAY);
     expect(j.rows.map((x) => x.vals.name).sort()).toEqual(["Center Township", "Lisbon", "Unassigned"]);

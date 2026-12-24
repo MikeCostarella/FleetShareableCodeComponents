@@ -225,7 +225,9 @@ function parcelCols(have: DataHave, rankTip: string | null): ReportCol[] {
   return cols;
 }
 
-function parcelRow<P extends Parcel>(p: P, i: number, hasValuation: boolean, rank?: { rank: Map<P, number>; of: number }): ReportRow<P> {
+/** One ranking row. The class-colour dot is left off where the county has no land-use codes: every dot would be the same grey (1.14.1). */
+function parcelRow<P extends Parcel>(p: P, i: number, carries: DataHave, rank?: { rank: Map<P, number>; of: number }): ReportRow<P> {
+  const hasValuation = carries.valuation;
   const vals: Record<string, Cell> = {
     parcel: p.parcelNumber,
     address: p.address || null,
@@ -236,7 +238,7 @@ function parcelRow<P extends Parcel>(p: P, i: number, hasValuation: boolean, ran
   };
   if (hasValuation) vals.value = num(p.totalMarket) > 0 ? p.totalMarket : null;
   if (rank) vals.countyrank = rank.rank.get(p) ?? null;
-  return { id: `${p.parcelNumber}-${i}`, vals, parcel: p, dot: colorForType(p.type) };
+  return { id: `${p.parcelNumber}-${i}`, vals, parcel: p, dot: carries.codes ? colorForType(p.type) : undefined };
 }
 
 /**
@@ -302,7 +304,7 @@ export function buildReport<P extends Parcel>(id: ReportId, filtered: P[], all: 
     const rankTip = `The parcel's place among all ${rank.of.toLocaleString("en-US")} parcels in the county with ${id === "value" ? "a market value" : "an acreage"} on file, where 1 is the ${id === "value" ? "highest" : "largest"}. It does not change when the list is filtered. Equal ${id === "value" ? "values" : "acreages"} share a place.`;
     const left = n - have.length;
     return {
-      def, cols: parcelCols(carries, rankTip), rows: have.slice(0, ROW_CAP).map((p, i) => parcelRow(p, i, hasValuation, rank)), total: have.length, rankOf: rank.of,
+      def, cols: parcelCols(carries, rankTip), rows: have.slice(0, ROW_CAP).map((p, i) => parcelRow(p, i, carries, rank)), total: have.length, rankOf: rank.of,
       note: left ? `${left.toLocaleString("en-US")} parcel${left === 1 ? " has" : "s have"} no ${id === "value" ? "market value" : "acreage"} on file and ${left === 1 ? "is" : "are"} not ranked.` : "",
     };
   }
@@ -312,7 +314,7 @@ export function buildReport<P extends Parcel>(id: ReportId, filtered: P[], all: 
     const have = sold.filter((p) => p.saleDate <= today).sort((a, b) => b.saleDate.localeCompare(a.saleDate) || a.parcelNumber.localeCompare(b.parcelNumber));
     const future = sold.length - have.length;
     return {
-      def, cols: parcelCols(carries, null), rows: have.slice(0, ROW_CAP).map((p, i) => parcelRow(p, i, hasValuation)), total: have.length,
+      def, cols: parcelCols(carries, null), rows: have.slice(0, ROW_CAP).map((p, i) => parcelRow(p, i, carries)), total: have.length,
       note: future ? `${future.toLocaleString("en-US")} parcel${future === 1 ? " has" : "s have"} a sale date in the future in the Auditor's data and ${future === 1 ? "is" : "are"} left out.` : "",
     };
   }
@@ -320,7 +322,7 @@ export function buildReport<P extends Parcel>(id: ReportId, filtered: P[], all: 
   // unmapped
   const have = filtered.filter((p) => !p.hasCoord).sort((a, b) => a.parcelNumber.localeCompare(b.parcelNumber));
   return {
-    def, cols: parcelCols(carries, null), rows: have.slice(0, ROW_CAP).map((p, i) => parcelRow(p, i, hasValuation)), total: have.length,
+    def, cols: parcelCols(carries, null), rows: have.slice(0, ROW_CAP).map((p, i) => parcelRow(p, i, carries)), total: have.length,
     note: n ? `${have.length.toLocaleString("en-US")} of ${n.toLocaleString("en-US")} parcels (${((have.length / n) * 100).toFixed(1)}%) have no location.` : "",
   };
 }

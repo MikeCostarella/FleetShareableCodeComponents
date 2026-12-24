@@ -58,6 +58,9 @@ as a note ("Not in X County's parcel data: land-use codes (By class, By land-use
 optional link to a county that has them (`missingExample`). Found on Columbiana, whose open GIS
 publishes no Auditor figures. A county with every report shows no note and is unchanged.
 
+1.14.1: a ranking row has no class-colour dot where the county has no land-use codes (every dot
+was the same grey and meant nothing). Counties with codes are unchanged.
+
 ## What is NOT in here
 
 Everything county-specific, which the app keeps:
