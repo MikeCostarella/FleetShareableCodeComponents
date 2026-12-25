@@ -67,6 +67,11 @@ moved 30 m toward the place's Census internal point before it is tested against 
 (`straddlesCounty`), so vertices on the line fall outside; the 10% share is no longer applied, which
 also brings back Salem on Mahoning. Checked against TIGERweb for the five upgraded counties.
 
+1.14.3: `components/FilterStrip.tsx` takes `onHelp` and draws a round "?" that opens the app's
+Help drawer, so help is one click away on every tab (right end of the row on a wide screen, first
+row on a phone). The app drops its floating "?" from the map, and its floating search button, which
+the strip's search box replaced. A repo that vendors 1.14.3 without passing `onHelp` is unchanged.
+
 ## What is NOT in here
 
 Everything county-specific, which the app keeps:

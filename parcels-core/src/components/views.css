@@ -45,10 +45,17 @@
   border: 1px solid var(--border-accent, #2e7dbe); background: transparent; color: var(--text-accent, #5bc4f5);
 }
 .fs-copy { margin-left: auto; }
+/* Help: a round "?" at the right end of the row (after Copy link and Clear all) on a wide screen. */
+.fs-help {
+  order: 10; width: 28px; height: 28px; padding: 0; border-radius: 50%; cursor: pointer; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center; font: inherit; font-weight: 700; line-height: 1;
+  border: 1px solid var(--border-accent, #2e7dbe); background: transparent; color: var(--text-accent, #5bc4f5);
+}
+.fs-help:hover { background: var(--btn-primary, #2e7dbe); color: #fff; }
 /* The unfold button exists only on a phone. */
 .fs-more { display: none; }
 .fs-copy:hover, .af-clear:hover { background: var(--btn-primary, #2e7dbe); color: #fff; }
-.fs-more:focus-visible, .fs-toggle:focus-visible, .fs-search:focus-visible, .af-chip:focus-visible, .fs-copy:focus-visible, .af-clear:focus-visible { outline: 2px solid var(--text-accent, #5bc4f5); outline-offset: 1px; }
+.fs-more:focus-visible, .fs-help:focus-visible, .fs-toggle:focus-visible, .fs-search:focus-visible, .af-chip:focus-visible, .fs-copy:focus-visible, .af-clear:focus-visible { outline: 2px solid var(--text-accent, #5bc4f5); outline-offset: 1px; }
 @media (max-width: 720px) {
   .fs-row { padding: 6px 10px; }
   .fs-search { flex: 1 1 120px; }
@@ -62,6 +69,8 @@
     border-radius: 8px; border: 1px solid var(--border-card, #2a4a66); background: var(--bg-input, #1a2f42);
     color: var(--text-accent, #5bc4f5); font: inherit; font-size: 1.1em; cursor: pointer;
   }
+  /* On a phone Help stays in the first row, after the search box and the unfold button. */
+  .fs-help { order: 0; width: 34px; height: 32px; border-radius: 8px; border-color: var(--border-card, #2a4a66); background: var(--bg-input, #1a2f42); }
   .filter-strip.folded .fs-chips, .filter-strip.folded .fs-copy, .filter-strip.folded .af-clear { display: none; }
 }
 

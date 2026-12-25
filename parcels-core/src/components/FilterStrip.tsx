@@ -15,6 +15,12 @@ import "./views.css";
  * On a phone the strip is folded to one row by default (Filters button with its count, search
  * box, and a small unfold button), so it does not take the map's room. Unfolding shows the
  * chips, Copy link and Clear all. On a wide screen there is nothing to fold and no button.
+ *
+ * Help (1.14.3): when the app passes `onHelp`, a round "?" button opens its Help drawer from the
+ * strip, so help is one click away on every tab. It used to be a button floating on the map,
+ * which went away with the map on the Parcels List and Reports tabs. It sits at the right end of
+ * the row on a wide screen, and in the first row (after the search box) on a phone, where it
+ * stays visible while the strip is folded.
  */
 export interface StripChip {
   label: string;
@@ -37,9 +43,11 @@ interface FilterStripProps {
   shareLink: () => string;
   /** Anything else for the row, drawn after the chips. */
   children?: ReactNode;
+  /** Open the app's Help drawer. Leave it out and the strip has no "?" button. */
+  onHelp?: () => void;
 }
 
-export default function FilterStrip({ open, onToggle, chips, onClearAll, query, onQueryChange, onSearch, shareLink, children }: FilterStripProps) {
+export default function FilterStrip({ open, onToggle, chips, onClearAll, query, onQueryChange, onSearch, shareLink, children, onHelp }: FilterStripProps) {
   const [copied, setCopied] = useState<"" | "yes" | "no">("");
   // Phones only (the CSS ignores it on a wide screen): whether the second part of the strip shows.
   const [unfolded, setUnfolded] = useState(false);
@@ -86,6 +94,13 @@ export default function FilterStrip({ open, onToggle, chips, onClearAll, query, 
         >
           <span aria-hidden="true">{unfolded ? "\u25B4" : "\u25BE"}</span>
         </button>
+        {onHelp && (
+          // Here in the markup so it is in the first row on a phone; views.css moves it to the
+          // right end of the row on a wide screen.
+          <button type="button" className="fs-help" aria-label="Help and guide" title="Help and guide: what the map, the Parcels List and the Reports show, how the filters and search work, and where the data comes from" onClick={onHelp}>
+            ?
+          </button>
+        )}
         <div className="fs-chips" aria-label="Filters that are on">
           {chips.length === 0 && <span className="fs-none">No filters on</span>}
           {chips.map((c) => (
