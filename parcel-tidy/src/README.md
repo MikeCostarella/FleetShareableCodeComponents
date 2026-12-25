@@ -9,7 +9,7 @@ Three faults turn up again and again, and one function answers each:
 | Fault | Function |
 |---|---|
 | A parcel listed once per piece of land, often with the whole parcel's acreage on every row | `onePerParcel(rows, options)` |
-| A jurisdiction that is another county's, a code, or nothing | `loadCounty(path, options)`: `isOurs`, `jurisdictionAt`, `nearest`; `tallyDistrict` and `namedByDistrict` |
+| A jurisdiction that is another county's, a code, nothing, or in the Census spelling ("Lima city") | `loadCounty(path, options)`: `isOurs`, `spell`, `jurisdictionAt`, `nearest`; `tallyDistrict` and `namedByDistrict` |
 | A position in another county | `takeOffMap(row, county, metres)` |
 
 `tidyFile` and `runIfMain` are the "run it on the existing file" half of a county script.
@@ -49,9 +49,13 @@ The library decides nothing about a county. Each county's `tidy-parcels.mjs` say
 the county (`public/data/counties/<county>.json`). It can leave out a municipality that only
 reaches into the county (Utica in Knox, Galion in Morrow): pass those as `alsoOurs`.
 
+1.1.0 (25 Dec 2026) adds `spell(j)`: the fleet's spelling of a jurisdiction whatever its case, for
+the counties built from the statewide GeoPackage, whose jurisdictions arrive as "Lima city" and
+"Bath township". First used by Allen.
+
 ## Consumers
 
-Stark, Holmes, Lake, Morrow, Knox and Jefferson `*CountyParcels` (25 Dec 2026). Moving them onto
+Stark, Holmes, Lake, Morrow, Knox, Jefferson and Allen `*CountyParcels` (25 Dec 2026). Moving them onto
 the library was checked by running each county's old script and its new one on the same data:
 identical output and identical report in all six.
 

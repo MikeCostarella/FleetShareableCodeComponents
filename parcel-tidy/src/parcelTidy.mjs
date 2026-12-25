@@ -104,6 +104,8 @@ function metresToRing(ring, lat, lon, kx) {
  *   names                 Set of lower-cased names in the fleet's spelling ("mentor city",
  *                         "perry village", "concord township")
  *   isOurs(j)             whether j is one of them
+ *   spell(j)              the fleet's spelling of j when it is one of them, whatever its case
+ *                         ("lima city" -> "Lima City"), else null
  *   jurisdictionAt(lat, lon)   the jurisdiction the position falls in (a municipality wins over
  *                         the township it sits in; holes are respected), or null
  *   metresOutside(lat, lon)    metres from the position to the county's outline; 0 inside
@@ -114,8 +116,10 @@ export function loadCounty(path, { countyFips, namesFrom = "all", alsoOurs = [] 
   const fc = JSON.parse(readFileSync(path, "utf-8"));
   const nameOf = (f) => (f.properties.type === "Township" ? f.properties.name : `${f.properties.name} ${f.properties.type}`);
   const isOwn = (f) => f.properties.type === "Township" || f.properties.primaryCounty === countyFips;
-  const names = new Set(fc.features.filter((f) => namesFrom === "all" || isOwn(f)).map((f) => nameOf(f).toLowerCase()));
-  for (const extra of alsoOurs) names.add(extra.toLowerCase());
+  const spelling = new Map(); // lower-cased name -> the fleet's spelling
+  for (const f of fc.features) if (namesFrom === "all" || isOwn(f)) spelling.set(nameOf(f).toLowerCase(), nameOf(f));
+  for (const extra of alsoOurs) spelling.set(extra.toLowerCase(), extra);
+  const names = new Set(spelling.keys());
   const shapes = fc.features.map((f) => {
     const g = f.geometry;
     const polys = g.type === "Polygon" ? [g.coordinates] : g.coordinates;
@@ -154,7 +158,8 @@ export function loadCounty(path, { countyFips, namesFrom = "all", alsoOurs = [] 
     }
     return best;
   };
-  return { names, isOurs: (j) => names.has(String(j || "").toLowerCase()), jurisdictionAt, metresOutside, nearest };
+  const key = (j) => String(j || "").toLowerCase();
+  return { names, isOurs: (j) => names.has(key(j)), spell: (j) => spelling.get(key(j)) ?? null, jurisdictionAt, metresOutside, nearest };
 }
 
 /** Whether the row has a position. */

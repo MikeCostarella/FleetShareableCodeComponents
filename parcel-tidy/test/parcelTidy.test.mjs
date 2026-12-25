@@ -85,6 +85,15 @@ test("loadCounty names: every jurisdiction in the file, or only the county's own
   expect(loadCounty(path, { countyFips: "39999", namesFrom: "own" }).isOurs("Delta Village")).toBe(false);
 });
 
+test("spell gives the fleet's spelling whatever the case, and null for a name that is not the county's", () => {
+  const county = loadCounty(countyFile(), { countyFips: "39999", alsoOurs: ["Epsilon City"] });
+  expect(county.spell("alpha township")).toBe("Alpha Township");
+  expect(county.spell("Beta village")).toBe("Beta Village");
+  expect(county.spell("EPSILON CITY")).toBe("Epsilon City");
+  expect(county.spell("Zeta township")).toBe(null);
+  expect(county.spell("")).toBe(null);
+});
+
 test("jurisdictionAt: the municipality wins over the township it sits in", () => {
   const county = loadCounty(countyFile(), { countyFips: "39999" });
   expect(county.jurisdictionAt(40.05, -81.05)).toBe("Beta Village");
