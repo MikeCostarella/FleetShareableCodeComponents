@@ -8,12 +8,12 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { RawParcel } from "../types/point";
-import { jurisdictionCounts, loadPoints, taxingDistrictCounts, typeCounts } from "./loadPoints";
+import { dataVersion, jurisdictionCounts, loadPoints, taxingDistrictCounts, typeCounts } from "./loadPoints";
 
-/** Route fetches by URL suffix; anything unrouted is a test bug. */
+/** Route fetches by URL suffix (the "?v=" build stamp aside); anything unrouted is a test bug. */
 function mockFetch(routes: Record<string, { status?: number; statusText?: string; body: string }>) {
   const fn = vi.fn(async (url: unknown) => {
-    const key = Object.keys(routes).find((k) => String(url).endsWith(k));
+    const key = Object.keys(routes).find((k) => String(url).split("?")[0].endsWith(k));
     if (!key) throw new Error(`unexpected fetch: ${String(url)}`);
     const r = routes[key];
     const status = r.status ?? 200;
@@ -172,5 +172,22 @@ describe("count helpers", () => {
     const counts = typeCounts(points);
     expect(counts.get(5)).toBe(1);
     expect(counts.get(1)).toBe(2);
+  });
+});
+
+describe("the build stamp on the data file's address (1.14.4)", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("asks for parcels.json by this build's stamp, so a new build is not answered from the old saved copy", async () => {
+    vi.stubGlobal("__BUILD_TIME__", "2026-12-24T21:15:00.000Z");
+    const fetched = mockFetch({ "parcels.json": { body: "[]" } });
+    await loadPoints();
+    expect(dataVersion()).toBe("?v=2026-12-24T21%3A15%3A00.000Z");
+    expect(String(fetched.mock.calls[0][0])).toMatch(/data\/parcels\.json\?v=2026-12-24T21%3A15%3A00\.000Z$/);
+  });
+
+  it("the same build asks for the same address every time, so it is answered from the saved copy", () => {
+    vi.stubGlobal("__BUILD_TIME__", "2026-12-24T21:15:00.000Z");
+    expect(dataVersion()).toBe(dataVersion());
   });
 });

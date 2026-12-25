@@ -72,6 +72,14 @@ Help drawer, so help is one click away on every tab (right end of the row on a w
 row on a phone). The app drops its floating "?" from the map, and its floating search button, which
 the strip's search box replaced. A repo that vendors 1.14.3 without passing `onHelp` is unchanged.
 
+1.14.4: `data/loadPoints.ts` asks for parcels.json (and a chunked county's chunk files) as
+`parcels.json?v=<the app's build stamp>`. The service worker answers that file from its saved copy
+first, so after a data change a returning visitor saw the new app over the old list until the next
+visit (Stark, 24 Dec 2026: build 9:15 PM, 202,600 parcels where the file had 202,595). A new build
+now finds no saved copy under its address and fetches the list. Nothing to change in the app: it
+already defines `__BUILD_TIME__` in vite.config.ts, and its `urlPattern` matches on the path. An
+app that does not define `__BUILD_TIME__` asks for the plain address, as before.
+
 ## What is NOT in here
 
 Everything county-specific, which the app keeps:

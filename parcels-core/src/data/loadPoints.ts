@@ -51,6 +51,26 @@ function isManifest(v: unknown): v is ChunkManifest {
  * JSON produces `Unexpected token '<'`, which tells whoever sees it nothing
  * about what is actually wrong.
  */
+// The app's build stamp, from Vite's `define` in the app's vite.config.ts. Declared here, in the
+// module, so the library does not depend on the app declaring it; absent, the links are unmarked.
+declare const __BUILD_TIME__: string | undefined;
+
+/**
+ * "?v=<build stamp>" for a data file's address, so each build asks for its own copy (1.14.4).
+ *
+ * The service worker keeps parcels.json and answers from its saved copy first, fetching the
+ * current one for next time (StaleWhileRevalidate in vite.config.ts). With one fixed address that
+ * left a returning visitor one visit behind after every data change: the new app, drawn over the
+ * old list. The saved copy is matched by the whole address, so with the build stamp in it a new
+ * build finds no saved copy and goes to the network, and the visitor gets the new app and the new
+ * list together. Between builds nothing changes: the same address, answered from the saved copy,
+ * online or off. The cost is one download of the list per build per visitor, data change or not.
+ */
+export function dataVersion(): string {
+  const stamp = typeof __BUILD_TIME__ === "string" ? __BUILD_TIME__ : "";
+  return stamp ? `?v=${encodeURIComponent(stamp)}` : "";
+}
+
 async function fetchJson(url: string, label: string): Promise<unknown> {
   const res = await fetch(url);
   if (!res.ok) {
@@ -97,14 +117,15 @@ export async function loadPoints<T extends Parcel = Parcel>(
   // ("/<County>CountyParcels/"), so the fetch path is correct on GitHub Pages
   // and in local dev alike.
   const base = `${import.meta.env.BASE_URL}data/`;
-  const first = await fetchJson(`${base}parcels.json`, "public/data/parcels.json");
+  const v = dataVersion();
+  const first = await fetchJson(`${base}parcels.json${v}`, "public/data/parcels.json");
 
   let raw: unknown[];
   if (Array.isArray(first)) {
     raw = first;
   } else if (isManifest(first)) {
     const parts = await Promise.all(
-      first.chunks.map((name) => fetchJson(`${base}${name}`, `public/data/${name}`)),
+      first.chunks.map((name) => fetchJson(`${base}${name}${v}`, `public/data/${name}`)),
     );
     parts.forEach((part, i) => {
       if (!Array.isArray(part)) {
