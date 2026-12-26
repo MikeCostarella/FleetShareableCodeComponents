@@ -80,6 +80,17 @@ now finds no saved copy under its address and fetches the list. Nothing to chang
 already defines `__BUILD_TIME__` in vite.config.ts, and its `urlPattern` matches on the path. An
 app that does not define `__BUILD_TIME__` asks for the plain address, as before.
 
+1.14.5: a city that reaches into the county is outlined only where it is in the county. Fairfield
+drew all of Columbus, Reynoldsburg and Canal Winchester, orange across half of Franklin County.
+`data/boundaries.ts` gains `fetchBoundaryOutline`, the layer as the map draws it: a municipality
+wholly in the county is unchanged, and one that crosses the line comes back as the pieces of its
+outline inside the county (`outlineInCounty`; a MultiLineString, which is enough because the
+outlines have no fill). `fetchBoundary` is unchanged and still returns whole polygons, for asking
+which municipality a point is in. In the app: `components/BoundaryLayers.tsx` calls
+`fetchBoundaryOutline` in place of `fetchBoundary`; an app that does not is unchanged. Checked on
+Fairfield's saved TIGER shapes (Columbus's 18,168 vertices cut to 2 pieces in 7 ms); TIGERweb
+itself is not reachable from the session, so the live result was checked on screen.
+
 ## What is NOT in here
 
 Everything county-specific, which the app keeps:

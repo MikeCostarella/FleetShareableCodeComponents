@@ -169,6 +169,92 @@ export function straddlesCounty(
   return false;
 }
 
+/**
+ * 1.14.5: A CITY THAT REACHES INTO THE COUNTY IS OUTLINED ONLY WHERE IT IS IN THE COUNTY.
+ *
+ * A straddling place is kept (above) and came back whole, so Fairfield drew all of Columbus,
+ * Reynoldsburg and Canal Winchester: orange outlines across half of Franklin County, on a map
+ * framed on Fairfield (25 Dec 2026). The outline is now cut at the county line.
+ *
+ * It is the OUTLINE that is cut, not the polygon: the map draws these with no fill, so the pieces
+ * of each ring that lie in the county are returned as lines, and no polygon clipping is needed.
+ * Where a ring crosses the county line the crossing is found by halving the edge. Each vertex is
+ * tested as straddlesCounty tests it, moved NUDGE_M toward the place's internal point, so a place
+ * wholly in the county whose edge IS the county line keeps that edge, and ray-casting's coin toss
+ * for a point on the line does not punch gaps in it. One vertex testing outside between two that
+ * test inside is treated as inside for the same reason.
+ *
+ * Returns null when the whole outline is in the county (draw the place as it is), else the lines
+ * to draw, which is an empty list when nothing is. `rings` is every ring of the place, outer
+ * rings and holes alike. Exported for the tests; fetchBoundaryOutline is the only caller.
+ */
+export function outlineInCounty(
+  rings: number[][][],
+  internal: { lon: number; lat: number } | null,
+  inside: (lon: number, lat: number) => boolean,
+): number[][][] | null {
+  const mPerDegLon = internal ? M_PER_DEG * Math.cos((internal.lat * Math.PI) / 180) : 0;
+  const test = (lon: number, lat: number): boolean => {
+    if (!internal) return inside(lon, lat);
+    const d = Math.hypot((internal.lon - lon) * mPerDegLon, (internal.lat - lat) * M_PER_DEG);
+    const t = d > 0 ? Math.min(NUDGE_M, d) / d : 0;
+    return inside(lon + (internal.lon - lon) * t, lat + (internal.lat - lat) * t);
+  };
+  /** The point where the edge from `a` (inside) to `b` (outside) leaves the county. */
+  const crossing = (a: number[], b: number[]): number[] => {
+    let lo = a;
+    let hi = b;
+    for (let i = 0; i < 12; i++) {
+      const mid = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2];
+      if (test(mid[0], mid[1])) lo = mid;
+      else hi = mid;
+    }
+    return lo;
+  };
+
+  let allInside = true;
+  const lines: number[][][] = [];
+  for (const ring of rings) {
+    if (ring.length < 2) continue;
+    const last = ring[ring.length - 1];
+    const closed = ring[0][0] === last[0] && ring[0][1] === last[1];
+    const pts = closed ? ring.slice(0, -1) : ring;
+    const m = pts.length;
+    const raw = pts.map(([lon, lat]) => test(lon, lat));
+    const at = (i: number): boolean => (closed ? raw[(i + m) % m] : i >= 0 && i < m && raw[i]);
+    const isIn = raw.map((v, i) => v || (at(i - 1) && at(i + 1)));
+
+    if (isIn.every(Boolean)) {
+      lines.push(ring);
+      continue;
+    }
+    allInside = false;
+    if (!isIn.some(Boolean)) continue;
+
+    // A closed ring is walked from a vertex outside the county, so no piece wraps round its end.
+    const start = closed ? isIn.indexOf(false) : 0;
+    const steps = closed ? m : m - 1;
+    let piece: number[][] | null = null;
+    for (let k = 0; k < steps; k++) {
+      const a = (start + k) % m;
+      const b = (start + k + 1) % m;
+      if (isIn[a] && isIn[b]) {
+        if (!piece) piece = [pts[a]];
+        piece.push(pts[b]);
+      } else if (isIn[a]) {
+        if (!piece) piece = [pts[a]];
+        piece.push(crossing(pts[a], pts[b]));
+        lines.push(piece);
+        piece = null;
+      } else if (isIn[b]) {
+        piece = [crossing(pts[b], pts[a]), pts[b]];
+      }
+    }
+    if (piece) lines.push(piece);
+  }
+  return allInside ? null : lines;
+}
+
 /** Every [lon,lat] vertex of a Polygon/MultiPolygon, outer rings and holes. */
 function vertices(f: Feature): number[][] {
   const g = f.geometry;
@@ -332,4 +418,76 @@ export async function fetchBoundary(
   }
 
   return { ...places, features: kept } as FeatureCollection;
+}
+
+/** Every ring of a Polygon/MultiPolygon, outer rings and holes. */
+function ringsOf(f: Feature): number[][][] {
+  const g = f.geometry;
+  if (!g) return [];
+  if (g.type === "Polygon") return g.coordinates as number[][][];
+  if (g.type === "MultiPolygon") return (g.coordinates as number[][][][]).flat();
+  return [];
+}
+
+/**
+ * insideMask for many points: each mask feature's bounding box is worked out once, so a vertex
+ * of Columbus forty kilometres away costs a comparison, not a walk round every township.
+ */
+function maskTester(mask: FeatureCollection): (lon: number, lat: number) => boolean {
+  const boxed = (mask.features as Feature[]).map((f) => {
+    let w = Infinity, s = Infinity, e = -Infinity, n = -Infinity;
+    for (const [x, y] of vertices(f)) {
+      if (x < w) w = x;
+      if (x > e) e = x;
+      if (y < s) s = y;
+      if (y > n) n = y;
+    }
+    return { f, w, s, e, n };
+  });
+  return (lon, lat) => {
+    for (const b of boxed) {
+      if (lon < b.w || lon > b.e || lat < b.s || lat > b.n) continue;
+      if (pointInGeometry(lon, lat, b.f.geometry)) return true;
+    }
+    return false;
+  };
+}
+
+/**
+ * The layer as the MAP DRAWS it (1.14.5). Townships are the county mask, unchanged. A
+ * municipality that lies wholly in the county is its polygon, unchanged; one that reaches beyond
+ * it is a MultiLineString of the parts of its outline inside the county (outlineInCounty).
+ *
+ * fetchBoundary still returns whole polygons, and is still what to call to ask which
+ * municipality a point is in (GeolocationControl, PovertyLayer): a line has no inside.
+ * If the county mask cannot be fetched the places come back whole, as before.
+ */
+export async function fetchBoundaryOutline(
+  def: BoundaryLayerDef,
+): Promise<FeatureCollection | null> {
+  const layer = await fetchBoundary(def);
+  if (!layer || def.id === "townships") return layer;
+  const mask = await fetchCountyMask();
+  if (!mask) return layer;
+
+  const inside = maskTester(mask);
+  const cut: string[] = [];
+  const features: Feature[] = [];
+  for (const f of layer.features as Feature[]) {
+    const p = (f.properties ?? {}) as { NAME?: string; INTPTLAT?: string; INTPTLON?: string };
+    const lat = Number(p.INTPTLAT);
+    const lon = Number(p.INTPTLON);
+    const internal = Number.isFinite(lat) && Number.isFinite(lon) ? { lon, lat } : null;
+    const lines = outlineInCounty(ringsOf(f), internal, inside);
+    if (!lines) {
+      features.push(f);
+      continue;
+    }
+    cut.push(p.NAME ?? "?");
+    if (lines.length) features.push({ ...f, geometry: { type: "MultiLineString", coordinates: lines } });
+  }
+  if (import.meta.env.DEV && cut.length) {
+    console.info(`[boundaries] outlines cut at the county line: ${cut.sort().join(", ")}`);
+  }
+  return { ...layer, features } as FeatureCollection;
 }
