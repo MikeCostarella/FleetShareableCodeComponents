@@ -110,6 +110,16 @@ export function dataHave(all: Parcel[], hasValuation: boolean): DataHave {
 }
 
 /**
+ * 1.14.6: the sentence above a grouped report names only the figures the county's file carries.
+ * Henry's By jurisdiction said "with its parcels, acreage and market value" over a table with no
+ * value column (26 Dec 2026). The table already followed the data; now the sentence does.
+ */
+function describe(def: ReportDef, have: DataHave): ReportDef {
+  if (have.valuation || (def.id !== "jurisdictions" && def.id !== "taxing")) return def;
+  return { ...def, blurb: def.blurb.replace(", acreage and market value", " and acreage") };
+}
+
+/**
  * The reports this county has, in tab order. A report its data cannot fill is left out: By class
  * and By land-use code where no parcel has a land-use code (they would each be one row, "Other"
  * and "(none)", holding every parcel: Columbiana, 24 Dec 2026), By taxing district where there are
@@ -124,7 +134,7 @@ export function availableReports(all: Parcel[], hasValuation: boolean): ReportDe
   ids.push("acres");
   if (have.sales) ids.push("sales");
   ids.push("unmapped");
-  return ids.map((id) => DEFS[id]);
+  return ids.map((id) => describe(DEFS[id], have));
 }
 
 /** A kind of figure the county's parcel file lacks, and the reports left out for want of it. */
@@ -249,9 +259,9 @@ function parcelRow<P extends Parcel>(p: P, i: number, carries: DataHave, rank?: 
  * - `today`: YYYY-MM-DD; a sale dated after it is a keying mistake and is left out of Latest sales.
  */
 export function buildReport<P extends Parcel>(id: ReportId, filtered: P[], all: P[], hasValuation: boolean, today: string): Report<P> {
-  const def = DEFS[id];
   const n = filtered.length;
   const carries = dataHave(all, hasValuation);
+  const def = describe(DEFS[id], carries);
 
   if (id === "jurisdictions" || id === "taxing") {
     const tax = id === "taxing";

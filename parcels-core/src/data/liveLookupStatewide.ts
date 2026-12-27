@@ -91,10 +91,31 @@ function joinParts(parts: (string | null | undefined)[]): string | null {
   return line ? line : null;
 }
 
-/** Prefer the service's pre-assembled MailAddressAll; else build from parts. */
+/**
+ * 1.14.6: THE MAILING LINE IS AN ADDRESS, NOT A NAME.
+ *
+ * Some counties write the taxpayer's name into MailAddressAll ahead of the address, with a bar
+ * between them ("SMITH, JOHN A, ETAL | 875 MAIN ST NAPOLEON 43545": Henry, 26 Dec 2026). The apps
+ * never show owner names, and the dialog's Owner line obeys that, but this field went to the
+ * Mailing line whole, so the name showed anyway. The part before the bar is dropped.
+ *
+ * A first part that is itself the start of an address (it opens with a house number or a PO box)
+ * is kept, with the bar read as a comma: nothing says every county uses the bar the same way.
+ * Returns null when no address is left. Exported for the tests.
+ */
+export function mailingAddressOnly(text: string): string | null {
+  const parts = text.split("|").map((s) => s.trim());
+  if (parts.length === 1) return parts[0] || null;
+  const startsAnAddress = /^(\d|P\.?\s*O\.?\s*BOX\b)/i.test(parts[0]);
+  const kept = (startsAnAddress ? parts : parts.slice(1)).filter(Boolean);
+  return kept.length ? kept.join(", ") : null;
+}
+
+/** Prefer the service's pre-assembled MailAddressAll (without a name, 1.14.6); else build from parts. */
 function buildMailing(a: RawAttrs): string | null {
   const pre = clean(a.MailAddressAll);
-  if (pre) return pre;
+  const address = pre ? mailingAddressOnly(pre) : null;
+  if (address) return address;
   const line1 = joinParts([
     a.MailNumber,
     a.MailStreetPrefix,

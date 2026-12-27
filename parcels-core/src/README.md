@@ -91,6 +91,14 @@ which municipality a point is in. In the app: `components/BoundaryLayers.tsx` ca
 Fairfield's saved TIGER shapes (Columbus's 18,168 vertices cut to 2 pieces in 7 ms); TIGERweb
 itself is not reachable from the session, so the live result was checked on screen.
 
+1.14.6: two things the live Henry app showed (26 Dec 2026). `data/liveLookupStatewide.ts`: the
+dialog's Mailing line is an address, not a name. Some counties write the taxpayer's name into the
+statewide `MailAddressAll` ahead of the address ("NAME | 875 MAIN ST ..."), and it went to the
+Mailing line whole although the apps never show owner names; the part before the bar is dropped
+(`mailingAddressOnly`). `data/reports.ts`: the sentence above By jurisdiction and By taxing
+district says "with its parcels and acreage" where the county has no valuation, instead of
+promising a market value the table does not show. Nothing to change in the app.
+
 ## What is NOT in here
 
 Everything county-specific, which the app keeps:

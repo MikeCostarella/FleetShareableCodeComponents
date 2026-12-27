@@ -21,6 +21,16 @@ const shop = parcel({ landUse: "420", type: 4, acres: 2, totalMarket: 900000, sa
 const all = [farm, farm2, house, house2, shop];
 
 describe("availableReports", () => {
+  it("says only what the county's file carries above a grouped report (1.14.6)", () => {
+    const withValues = availableReports(all, true).find((d) => d.id === "jurisdictions")!;
+    const without = availableReports(all, false).find((d) => d.id === "jurisdictions")!;
+    expect(withValues.blurb).toContain("acreage and market value");
+    expect(without.blurb).toContain("with its parcels and acreage.");
+    expect(without.blurb).not.toContain("market value");
+    expect(buildReport("jurisdictions", all, all, false, TODAY).def.blurb).toBe(without.blurb);
+    expect(buildReport("taxing", all, all, false, TODAY).def.blurb).toContain("with their parcels and acreage.");
+    expect(buildReport("acres", all, all, false, TODAY).def.blurb).toBe(buildReport("acres", all, all, true, TODAY).def.blurb);
+  });
   it("offers the taxing-district report only when the county publishes one", () => {
     expect(availableReports(all, true).map((d) => d.id)).toEqual(["jurisdictions", "classes", "landuse", "taxing", "value", "acres", "sales", "unmapped"]);
     expect(availableReports([house, shop], true).map((d) => d.id)).not.toContain("taxing");
