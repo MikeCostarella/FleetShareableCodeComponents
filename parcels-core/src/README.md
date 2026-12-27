@@ -99,6 +99,14 @@ Mailing line whole although the apps never show owner names; the part before the
 district says "with its parcels and acreage" where the county has no valuation, instead of
 promising a market value the table does not show. Nothing to change in the app.
 
+1.14.7: acreage follows the data, as market value already did (27 Dec 2026, the live Lucas app:
+7 of 204,336 parcels carry an acreage). `data/format.ts`: `acres()` gives a dash for zero, which
+is "no acreage on file", so the dialog, hover card and Parcels List stop printing "0 ac".
+`data/reports.ts`: `DataHave.acres` is true when at least one parcel in a hundred has an acreage;
+where it is false the Acres column leaves every report, Largest parcels is left out and named in
+the "Not in this county's parcel data" note, and the sentence above By jurisdiction and By taxing
+district no longer says "acreage". Counties with acreage are unchanged apart from the dash.
+
 ## What is NOT in here
 
 Everything county-specific, which the app keeps:

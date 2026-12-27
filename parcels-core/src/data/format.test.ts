@@ -48,8 +48,9 @@ describe("acres", () => {
     expect(acres(1234.567)).toBe("1,234.57 ac");
   });
 
-  it("renders true zero as '0 ac' (only positive slivers get the four-decimal rule)", () => {
-    expect(acres(0)).toBe("0 ac");
+  it("renders zero as a dash: no acreage on file, not a parcel of no land (1.14.7, Lucas)", () => {
+    expect(acres(0)).toBe("—");
+    expect(acres(-1)).toBe("—");
   });
 
   it("renders an em dash for missing or non-finite values", () => {

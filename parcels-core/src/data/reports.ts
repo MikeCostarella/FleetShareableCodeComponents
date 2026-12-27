@@ -96,17 +96,24 @@ const DEFS: Record<ReportId, ReportDef> = {
  * What the county's parcel file carries beyond number, address, acreage and position. It decides
  * which reports the county gets and which columns its rankings show (1.14.0).
  */
-export interface DataHave { codes: boolean; taxing: boolean; sales: boolean; valuation: boolean }
+export interface DataHave { codes: boolean; taxing: boolean; sales: boolean; valuation: boolean; acres: boolean }
+
+/**
+ * 1.14.7: a county "has acreage" when at least one parcel in a hundred carries one. Lucas has 7
+ * in 204,336 and Jackson 11 in 27,867: their Acres columns were all zeros and their Largest
+ * parcels report a handful of rows (27 Dec 2026).
+ */
+const ACRES_SHARE = 100;
 
 export function dataHave(all: Parcel[], hasValuation: boolean): DataHave {
-  let codes = false, taxing = false, sales = false;
+  let codes = false, taxing = false, sales = false, withAcres = 0;
   for (const p of all) {
     if (p.landUse) codes = true;
     if (p.taxingDistrict) taxing = true;
     if (p.saleDate) sales = true;
-    if (codes && taxing && sales) break;
+    if (Number.isFinite(p.acres) && p.acres > 0) withAcres++;
   }
-  return { codes, taxing, sales, valuation: hasValuation };
+  return { codes, taxing, sales, valuation: hasValuation, acres: withAcres * ACRES_SHARE >= all.length };
 }
 
 /**
@@ -115,8 +122,11 @@ export function dataHave(all: Parcel[], hasValuation: boolean): DataHave {
  * value column (26 Dec 2026). The table already followed the data; now the sentence does.
  */
 function describe(def: ReportDef, have: DataHave): ReportDef {
-  if (have.valuation || (def.id !== "jurisdictions" && def.id !== "taxing")) return def;
-  return { ...def, blurb: def.blurb.replace(", acreage and market value", " and acreage") };
+  if (def.id !== "jurisdictions" && def.id !== "taxing") return def;
+  if (have.valuation && have.acres) return def;
+  // 1.14.7: acreage is named only where the county has it, like market value since 1.14.6.
+  const figures = ["parcels", ...(have.acres ? ["acreage"] : []), ...(have.valuation ? ["market value"] : [])];
+  return { ...def, blurb: def.blurb.replace("parcels, acreage and market value", figures.join(" and ")) };
 }
 
 /**
@@ -131,7 +141,7 @@ export function availableReports(all: Parcel[], hasValuation: boolean): ReportDe
   if (have.codes) ids.push("classes", "landuse");
   if (have.taxing) ids.push("taxing");
   if (have.valuation) ids.push("value");
-  ids.push("acres");
+  if (have.acres) ids.push("acres");
   if (have.sales) ids.push("sales");
   ids.push("unmapped");
   return ids.map((id) => describe(DEFS[id], have));
@@ -151,6 +161,7 @@ export function missingReports(all: Parcel[], hasValuation: boolean): MissingDat
   if (!have.codes) out.push({ what: "land-use codes", reports: [DEFS.classes, DEFS.landuse] });
   if (!have.taxing) out.push({ what: "taxing districts", reports: [DEFS.taxing] });
   if (!have.valuation) out.push({ what: "market values", reports: [DEFS.value] });
+  if (!have.acres) out.push({ what: "acreage", reports: [DEFS.acres] });
   if (!have.sales) out.push({ what: "sale dates", reports: [DEFS.sales] });
   return out;
 }
@@ -159,14 +170,14 @@ const num = (n: number): number => (Number.isFinite(n) ? n : 0);
 
 interface Tally { parcels: number; acres: number; value: number; valued: number }
 
-function summaryCols(first: ReportCol[], what: string, hasValuation: boolean): ReportCol[] {
+function summaryCols(first: ReportCol[], what: string, have: DataHave): ReportCol[] {
   const cols: ReportCol[] = [
     ...first,
     { key: "parcels", label: "Parcels", kind: "int", tip: `How many parcels are in this ${what}.` },
     { key: "share", label: "Share", kind: "pct", tip: "This row's parcels as a share of all the parcels in the report." },
-    { key: "acres", label: "Acres", kind: "acres", tip: `The Auditor's acreage for this ${what}'s parcels, added up.` },
   ];
-  if (hasValuation) {
+  if (have.acres) cols.push({ key: "acres", label: "Acres", kind: "acres", tip: `The Auditor's acreage for this ${what}'s parcels, added up.` });
+  if (have.valuation) {
     cols.push(
       { key: "value", label: "Market value", kind: "money", tip: `Total market value of this ${what}'s parcels, added up.` },
       { key: "average", label: "Average value", kind: "money", tip: "Market value divided by the parcels that have a value. Parcels with no value on file are left out of the average." },
@@ -226,10 +237,8 @@ function parcelCols(have: DataHave, rankTip: string | null): ReportCol[] {
     { key: "address", label: "Address", kind: "text", tip: "The parcel's street address. Vacant land often has none." },
   );
   if (have.codes) cols.push({ key: "class", label: "Class", kind: "text", tip: "The major class, from the first digit of the land-use code." });
-  cols.push(
-    { key: "jurisdiction", label: "Jurisdiction", kind: "text", tip: "The city, village or township the parcel is in." },
-    { key: "acres", label: "Acres", kind: "acres", tip: "The Auditor's acreage for the parcel." },
-  );
+  cols.push({ key: "jurisdiction", label: "Jurisdiction", kind: "text", tip: "The city, village or township the parcel is in." });
+  if (have.acres) cols.push({ key: "acres", label: "Acres", kind: "acres", tip: "The Auditor's acreage for the parcel." });
   if (hasValuation) cols.push({ key: "value", label: "Market value", kind: "money", tip: "Total market value: land plus buildings." });
   if (have.sales) cols.push({ key: "sale", label: "Last sale", kind: "date", tip: "The most recent sale date on the Auditor's books." });
   return cols;
@@ -276,7 +285,7 @@ export function buildReport<P extends Parcel>(id: ReportId, filtered: P[], all: 
     }));
     rows.sort(byParcelsThenName);
     const first: ReportCol = { key: "name", label: tax ? "Taxing district" : "Jurisdiction", kind: "text", tip: tax ? "The Auditor's name for the taxing district." : "The city, village or township." };
-    return { def, cols: summaryCols([first], what, hasValuation), rows, total: rows.length, note: "" };
+    return { def, cols: summaryCols([first], what, carries), rows, total: rows.length, note: "" };
   }
 
   if (id === "classes") {
@@ -291,7 +300,7 @@ export function buildReport<P extends Parcel>(id: ReportId, filtered: P[], all: 
       { key: "name", label: "Class", kind: "text", tip: "The major class of land." },
       { key: "series", label: "Codes", kind: "text", tip: "The land-use codes that fall in this class: 100s are 100 to 199." },
     ];
-    return { def, cols: summaryCols(first, "class", hasValuation), rows, total: rows.length, note: "" };
+    return { def, cols: summaryCols(first, "class", carries), rows, total: rows.length, note: "" };
   }
 
   if (id === "landuse") {
@@ -304,7 +313,7 @@ export function buildReport<P extends Parcel>(id: ReportId, filtered: P[], all: 
       { key: "code", label: "Code", kind: "text", tip: "The three-digit Ohio land-use code the Auditor gave the parcel. (none) means no code is on file." },
       { key: "class", label: "Class", kind: "text", tip: "The major class the code falls in, from its first digit." },
     ];
-    return { def, cols: summaryCols(first, "code", hasValuation).filter((c) => c.key !== "average"), rows, total: rows.length, note: "" };
+    return { def, cols: summaryCols(first, "code", carries).filter((c) => c.key !== "average"), rows, total: rows.length, note: "" };
   }
 
   if (id === "value" || id === "acres") {

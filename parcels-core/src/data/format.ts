@@ -27,7 +27,9 @@ export function money(n: number | null | undefined): string {
  * Reporting zero for land that exists is worse than an extra decimal place.
  */
 export function acres(n: number | null | undefined): string {
-  if (n == null || !Number.isFinite(n)) return "—";
+  // 1.14.7: zero is "no acreage on file", not a parcel of no land. Lucas printed "0 ac" on
+  // 204,329 of its 204,336 parcels (27 Dec 2026).
+  if (n == null || !Number.isFinite(n) || n <= 0) return "—";
   const digits = n > 0 && n < 0.01 ? 4 : 2;
   return `${n.toLocaleString("en-US", { maximumFractionDigits: digits })} ac`;
 }

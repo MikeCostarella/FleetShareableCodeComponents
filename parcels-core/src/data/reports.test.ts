@@ -31,6 +31,22 @@ describe("availableReports", () => {
     expect(buildReport("taxing", all, all, false, TODAY).def.blurb).toContain("with their parcels and acreage.");
     expect(buildReport("acres", all, all, false, TODAY).def.blurb).toBe(buildReport("acres", all, all, true, TODAY).def.blurb);
   });
+  it("leaves acreage out where under one parcel in a hundred carries one (1.14.7, Lucas and Jackson)", () => {
+    const bare = Array.from({ length: 200 }, () => parcel({ acres: 0 }));
+    const thin = [...bare, parcel({ acres: 3 })]; // 1 in 201: under one in a hundred
+    expect(availableReports(thin, false).map((d) => d.id)).not.toContain("acres");
+    expect(missingReports(thin, true).map((m) => m.what)).toContain("acreage");
+    expect(missingReports(all, true).map((m) => m.what)).not.toContain("acreage");
+    expect(buildReport("jurisdictions", thin, thin, false, TODAY).def.blurb).toContain("with its parcels. Click");
+    expect(buildReport("jurisdictions", thin, thin, true, TODAY).def.blurb).toContain("with its parcels and market value.");
+    expect(buildReport("jurisdictions", thin, thin, false, TODAY).cols.map((c) => c.key)).toEqual(["name", "parcels", "share"]);
+    expect(buildReport("classes", thin, thin, true, TODAY).cols.map((c) => c.key)).not.toContain("acres");
+    expect(buildReport("unmapped", thin, thin, false, TODAY).cols.map((c) => c.key)).not.toContain("acres");
+    // Two in 200 is one in a hundred: the county has acreage.
+    const enough = [...bare.slice(0, 198), parcel({ acres: 3 }), parcel({ acres: 1 })];
+    expect(availableReports(enough, false).map((d) => d.id)).toContain("acres");
+    expect(buildReport("jurisdictions", enough, enough, false, TODAY).cols.map((c) => c.key)).toContain("acres");
+  });
   it("offers the taxing-district report only when the county publishes one", () => {
     expect(availableReports(all, true).map((d) => d.id)).toEqual(["jurisdictions", "classes", "landuse", "taxing", "value", "acres", "sales", "unmapped"]);
     expect(availableReports([house, shop], true).map((d) => d.id)).not.toContain("taxing");
