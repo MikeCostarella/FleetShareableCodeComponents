@@ -19,6 +19,7 @@
  */
 import type { Parcel } from "../types/point";
 import { colorForType, nameForType, STRUCT_TYPE_LIST } from "./structTypes";
+import { hasCountyLandUseNames, landUseCode, landUseName } from "./landUse";
 import type { ReportId, SortDir } from "./viewLink";
 
 /** Most rows a ranking shows. The caption says how many parcels it was cut from. */
@@ -48,6 +49,8 @@ export interface ReportRow<P extends Parcel = Parcel> {
   group?: RowGroup;
   /** A class colour to draw as a dot before the first cell. */
   dot?: string;
+  /** Hover text for the row, where the row has something to say beyond what it opens (1.14.8). */
+  tip?: string;
 }
 
 export interface ReportDef {
@@ -79,7 +82,7 @@ const DEFS: Record<ReportId, ReportDef> = {
   classes: { id: "classes", label: "By class", file: "ByClass", order: "the Auditor's class order, Agricultural to Other",
     blurb: "The major classes the Auditor sorts land into, from the first digit of each parcel's land-use code. Click a row to see that class in the Parcels List." },
   landuse: { id: "landuse", label: "By land-use code", file: "ByLandUseCode", order: "most parcels first",
-    blurb: "Every three-digit Ohio land-use code in use in this county, a finer cut than the major class. The app has no filter for a single code, so these rows do not open a list." },
+    blurb: "Every Ohio land-use code in use in this county and what it means, a finer cut than the major class. The app has no filter for a single code, so these rows do not open a list." },
   taxing: { id: "taxing", label: "By taxing district", file: "ByTaxingDistrict", order: "most parcels first",
     blurb: "The Auditor's taxing districts with their parcels, acreage and market value. Click a row to see that district's parcels in the Parcels List." },
   value: { id: "value", label: "Highest value", file: "HighestValue", order: "highest total market value first",
@@ -306,14 +309,29 @@ export function buildReport<P extends Parcel>(id: ReportId, filtered: P[], all: 
   if (id === "landuse") {
     const rows: ReportRow<P>[] = [...tallyBy(filtered, (p) => p.landUse || "")].map(([code, t]) => {
       const type = code ? Number(code[0]) || 0 : 0;
-      return { id: code || "none", vals: { code: code || "(none)", class: nameForType(type), ...tallyVals(t, n, hasValuation) }, dot: colorForType(type) };
+      const use = landUseName(code);
+      // A file that prints a label after the number ("510: Res-Single Family") shows the number here
+      // and the meaning in the Use column.
+      const shown = landUseCode(code);
+      const tip = !code ? "Parcels with no land-use code on file."
+        : use ? `${shown}: ${use}. ${nameForType(type)} class.`
+        : `${shown}: a code of this county's own, in the ${nameForType(type)} class. The state's list does not name it.`;
+      return { id: code || "none", vals: { code: shown || "(none)", use, class: nameForType(type), ...tallyVals(t, n, hasValuation) }, dot: colorForType(type), tip };
     });
     rows.sort(byParcelsThenName);
+    const own = hasCountyLandUseNames();
     const first: ReportCol[] = [
-      { key: "code", label: "Code", kind: "text", tip: "The three-digit Ohio land-use code the Auditor gave the parcel. (none) means no code is on file." },
+      { key: "code", label: "Code", kind: "text", tip: own
+        ? "The County Auditor's own land-use code for the parcel. (none) means no code is on file."
+        : "The three-digit Ohio land-use code the Auditor gave the parcel. (none) means no code is on file." },
+      { key: "use", label: "Use", kind: "text", tip: own
+        ? "What the code means, in the County Auditor's own words."
+        : "What the code means in the Ohio Department of Taxation's list (Ohio Administrative Code 5703-25-10). CAUV is the current agricultural use value program, which taxes farmland on its use as a farm. A blank is a code of the county's own; a county may also use a state code its own way." },
       { key: "class", label: "Class", kind: "text", tip: "The major class the code falls in, from its first digit." },
     ];
-    return { def, cols: summaryCols(first, "code", carries).filter((c) => c.key !== "average"), rows, total: rows.length, note: "" };
+    // A county with its own codes (Cuyahoga's four digits) is not described as using the state's.
+    const landDef = own ? { ...def, blurb: def.blurb.replace("Every Ohio land-use code in use in this county and what it means", "Every land-use code the County Auditor uses and what it means, in the Auditor's own words") } : def;
+    return { def: landDef, cols: summaryCols(first, "code", carries).filter((c) => c.key !== "average"), rows, total: rows.length, note: "" };
   }
 
   if (id === "value" || id === "acres") {

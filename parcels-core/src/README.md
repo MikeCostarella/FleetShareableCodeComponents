@@ -107,6 +107,18 @@ where it is false the Acres column leaves every report, Largest parcels is left 
 the "Not in this county's parcel data" note, and the sentence above By jurisdiction and By taxing
 district no longer says "acreage". Counties with acreage are unchanged apart from the dash.
 
+1.14.8: what a land-use code means (29 Dec 2026, the live Cuyahoga app's By land-use code report:
+a column of bare numbers). `data/landUse.ts` holds the state's list in short words (Ohio
+Administrative Code 5703-25-10) and the tract-size rule for the residential codes, and
+`landUseName(code)` gives the name or "" for a code nobody has named (it reads a code with a
+label printed after it, "510: Res-Single Family", as 35 counties' files have it). By land-use code gains a Use
+column and each row says its code's meaning on hover (`ReportRow.tip`, which `ReportsView` shows
+ahead of "what this row opens"). A county whose file carries its own names (Cuyahoga's four-digit
+codes) calls `setCountyLandUseNames` in `main.tsx`; the report then says the words are the
+Auditor's. The app's `PointDialog.tsx` puts the name beside the code. Also: the note for a
+report the county lacks names what the file would need ("appear once the parcel file carries
+taxing districts"), where it said "the County Auditor's figures" to counties that have them.
+
 ## What is NOT in here
 
 Everything county-specific, which the app keeps:

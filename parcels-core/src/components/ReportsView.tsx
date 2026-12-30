@@ -97,7 +97,8 @@ export default function ReportsView<P extends Parcel>({
     else if (r.group && canOpenGroup(r.group)) onOpenGroup(r.group);
   };
   const opens = (r: ReportRow<P>) => !!r.parcel || (!!r.group && canOpenGroup(r.group));
-  const rowTip = (r: ReportRow<P>) => (r.parcel ? `Open the details for parcel ${r.parcel.parcelNumber}` : opens(r) ? `See these parcels in the Parcels List` : undefined);
+  // A row with words of its own (a land-use code's meaning, 1.14.8) says them; the rest say what they open.
+  const rowTip = (r: ReportRow<P>) => r.tip ?? (r.parcel ? `Open the details for parcel ${r.parcel.parcelNumber}` : opens(r) ? `See these parcels in the Parcels List` : undefined);
 
   const copy = async () => {
     if (shareLink && (await copyToClipboard(shareLink()))) {
@@ -141,14 +142,14 @@ export default function ReportsView<P extends Parcel>({
         <b>{COUNTY_NAME} County: {def.label}.</b> {def.blurb}
       </p>
       {missing.length > 0 && (
-        <p className="rp-blurb" title={`These reports are built from figures in the County Auditor's property records. The parcel file this app has for ${COUNTY_NAME} County does not carry them, so the reports are left out instead of being shown empty. They appear here by themselves once the file has the figures`}>
+        <p className="rp-blurb" title={`These reports are built from figures in the County Auditor's property records. The parcel file this app has for ${COUNTY_NAME} County does not carry them, so the reports are left out instead of being shown empty. They appear here by themselves once the file has them`}>
           <b>Not in {COUNTY_NAME} County&rsquo;s parcel data:</b>{" "}
           {missing.map((m, i) => (
             <span key={m.what}>
               {i > 0 ? "; " : ""}{m.what} ({m.reports.map((d) => d.label).join(", ")})
             </span>
           ))}
-          . Those reports are left out here and appear once the parcel file carries the County Auditor&rsquo;s figures.
+          . Those reports are left out here and appear once the parcel file carries {missing.map((m) => m.what).join(" and ")}.
           {missingExample && (
             <>
               {" "}

@@ -118,6 +118,10 @@ describe("summaries", () => {
   it("lists land-use codes with their class and no click-through", () => {
     const r = buildReport("landuse", all, all, true, TODAY);
     expect(r.rows[0].vals).toMatchObject({ code: "511", class: "Residential", parcels: 2 });
+    // 1.14.8: what the code means, as a column and as the row's hover text.
+    expect(r.cols.map((c) => c.key).slice(0, 3)).toEqual(["code", "use", "class"]);
+    expect(r.rows[0].vals.use).toBe("Single family dwelling, unplatted, 0 to 9.99 acres");
+    expect(r.rows[0].tip).toBe("511: Single family dwelling, unplatted, 0 to 9.99 acres. Residential class.");
     expect(r.rows.every((x) => !x.group && !x.parcel)).toBe(true);
     expect(r.cols.map((c) => c.key)).not.toContain("average");
   });
