@@ -119,6 +119,14 @@ Auditor's. The app's `PointDialog.tsx` puts the name beside the code. Also: the 
 report the county lacks names what the file would need ("appear once the parcel file carries
 taxing districts"), where it said "the County Auditor's figures" to counties that have them.
 
+1.15.0: the fleet's visit counter (30 Dec 2026; none of the 88 parcels apps counted visits).
+`data/count.ts` is the fleet's `lib/count.ts` (OhioPropertyTaxes and five others) with the name
+worked out from `COUNTY_NAME`: a visit to Trumbull's app is counted as "/TrumbullCountyParcels" on
+the one GoatCounter site, so the 88 counties can be told apart. Nothing from the address is sent
+(a link into a parcels app carries an address and a position), no cookies, and only the published
+site counts. The app calls `count()` once in `main.tsx`, after `adoptViewLink()`, and its Help says
+so under "Your location". A repo that vendors 1.15.0 without that line counts nothing.
+
 ## What is NOT in here
 
 Everything county-specific, which the app keeps:
