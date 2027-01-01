@@ -1,0 +1,283 @@
+.legend {
+  background: var(--bg-card);
+  border-right: 1px solid var(--rule);
+  overflow-y: auto;
+  overflow-x: hidden;
+  height: 100%;
+  position: relative;
+}
+
+.closeBtn {
+  display: none; /* only shown in mobile drawer mode */
+}
+
+/* ---- Desktop collapse/expand toggle ----
+   A small chevron tab pinned to the sidebar's top-right edge. Hidden on
+   mobile, where the hamburger + closeBtn drawer controls are used instead. */
+.collapseBtn {
+  position: absolute;
+  top: 14px;
+  right: 10px;
+  z-index: 2;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--rule-soft);
+  background: var(--bg);
+  border-radius: 6px;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+
+.collapseBtn:hover {
+  background: var(--rule-soft);
+  color: var(--ink);
+}
+
+.collapseChevron {
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.inner {
+  padding: 20px 18px;
+}
+
+.title {
+  margin: 0;
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 500;
+  font-size: 1.15rem;
+  color: var(--navy);
+}
+
+.sub {
+  margin: 2px 0 16px;
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.12s;
+}
+
+.item:hover {
+  background: var(--bg);
+}
+
+.marker {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  transition: filter 0.15s, opacity 0.15s;
+}
+
+.marker svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+.label {
+  flex: 1;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.count {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  background: var(--bg);
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+/* A picked type: marked, so it is clear these are the ones showing. */
+.item[aria-pressed="true"] {
+  background: var(--bg);
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+
+.item[aria-pressed="true"] .label {
+  font-weight: 600;
+}
+
+/* Types are being picked and this is not one of them: gray it out. */
+.item[data-dim="true"] .marker {
+  filter: grayscale(0.85);
+  opacity: 0.5;
+}
+
+.item[data-dim="true"] .label {
+  color: var(--ink-soft);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.actionBtn {
+  flex: 1;
+  padding: 7px 10px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+  background: var(--bg);
+  border: 1px solid var(--rule-soft);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.actionBtn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.actionBtn:hover:not(:disabled) {
+  background: var(--rule-soft);
+  color: var(--ink);
+}
+
+/* ---- Desktop collapsed (icon rail) state ----
+   When collapsed, the sidebar narrows to a thin rail showing only the colored
+   type markers, so the map reclaims the width while the legend stays usable:
+   each marker still toggles its type, and a native title tooltip surfaces the
+   label + count. The grid column width is driven from App (App.module.css);
+   here we just hide the text and tighten spacing. Scoped to desktop — the
+   mobile media query below overrides .collapsed back to drawer behavior. */
+.collapsed .inner {
+  padding: 14px 0;
+}
+
+.collapsed .title,
+.collapsed .sub,
+.collapsed .actions,
+.collapsed .label,
+.collapsed .count {
+  display: none;
+}
+
+.collapsed .list {
+  align-items: center;
+  gap: 4px;
+  /* Leave room for the collapse tab at the top of the rail. */
+  margin-top: 30px;
+}
+
+.collapsed .item {
+  width: auto;
+  justify-content: center;
+  padding: 5px;
+  gap: 0;
+}
+
+.collapsed .collapseBtn {
+  right: 50%;
+  transform: translateX(50%);
+}
+
+/* ---- Mobile drawer behavior ---- */
+@media (max-width: 720px) {
+  /* The desktop collapse tab and collapsed rail don't apply on mobile, where
+     the legend is a full drawer toggled by the hamburger. */
+  .collapseBtn {
+    display: none;
+  }
+
+  .legend.collapsed .inner {
+    padding: 20px 56px 20px 18px;
+  }
+
+  .legend.collapsed .title,
+  .legend.collapsed .sub,
+  .legend.collapsed .actions,
+  .legend.collapsed .label,
+  .legend.collapsed .count {
+    display: revert;
+  }
+
+  .legend.collapsed .list {
+    align-items: stretch;
+    gap: 2px;
+    margin-top: 0;
+  }
+
+  .legend.collapsed .item {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 7px 8px;
+    gap: 10px;
+  }
+
+  .legend {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 280px;
+    max-width: 85%;
+    z-index: 800;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .legend.open {
+    transform: translateX(0);
+  }
+
+  .closeBtn {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: var(--bg);
+    border-radius: 50%;
+    font-size: 1.3rem;
+    line-height: 1;
+    color: var(--ink-soft);
+    cursor: pointer;
+  }
+
+  .inner {
+    padding-right: 56px;
+  }
+}

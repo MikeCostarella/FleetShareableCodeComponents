@@ -1,0 +1,370 @@
+@import "leaflet/dist/leaflet.css";
+@import "./tokens.css";
+
+* {
+  box-sizing: border-box;
+}
+
+/* ---- Leaflet-injected DOM ----
+   These target elements Leaflet builds outside React (marker icons,
+   tooltips), so they live in global scope rather than a CSS module. Ported
+   from the original app. */
+
+.marker-pin {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font: 700 0.75rem "Inter", sans-serif;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.marker-pin svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.marker-pin:hover {
+  transform: scale(1.18);
+  z-index: 1000;
+}
+
+.leaflet-tooltip.facility-tooltip {
+  background: var(--navy-deep);
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  padding: 8px 12px;
+  font: 500 0.95rem "Inter", sans-serif;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.leaflet-tooltip.facility-tooltip::before {
+  display: none;
+}
+
+.leaflet-tooltip.boundary-tooltip {
+  background: rgba(255, 255, 255, 0.97);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  padding: 7px 10px;
+  font: 400 0.8rem "Inter", sans-serif;
+  box-shadow: var(--shadow);
+  max-width: 240px;
+  white-space: normal;
+}
+
+.leaflet-tooltip.boundary-tooltip strong {
+  color: var(--navy);
+}
+
+/* Unified hover tooltip: wider on desktop so the multi-layer rows don't wrap,
+   with a compact two-column layout for label/value pairs. */
+.leaflet-tooltip.tract-hover {
+  background: rgba(255, 255, 255, 0.98);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 9px 12px;
+  font: 400 0.82rem "Inter", sans-serif;
+  box-shadow: var(--shadow);
+  max-width: 320px;
+  white-space: normal;
+}
+
+@media (min-width: 768px) {
+  .leaflet-tooltip.tract-hover {
+    min-width: 300px;
+    max-width: 560px;
+  }
+}
+
+.tract-hover .th-title {
+  color: var(--navy);
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-bottom: 2px;
+}
+
+.tract-hover .th-sub {
+  opacity: 0.7;
+  font-size: 0.72rem;
+  margin-bottom: 6px;
+}
+
+.tract-hover .th-grid {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 2px 14px;
+}
+
+.tract-hover .th-grid .th-val {
+  text-align: right;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.tract-hover .th-empty {
+  opacity: 0.6;
+  font-style: italic;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ---- "You are here" geolocation marker ----
+   Leaflet-injected divIcon (.user-location-marker) + permanent tooltip,
+   ported from the original app. Lives in global scope because Leaflet
+   builds these elements outside React. */
+
+.user-location-marker {
+  position: relative;
+  width: 28px;
+  height: 28px;
+}
+
+.user-location-marker .ulm-dot {
+  position: absolute;
+  inset: 7px;
+  background: #00b7e5; /* bright cyan — pops against the red poverty ramp */
+  border: 3px solid white;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.4),
+    0 2px 6px rgba(0, 0, 0, 0.4);
+  z-index: 2;
+}
+
+.user-location-marker .ulm-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #00b7e5;
+  opacity: 0.45;
+  z-index: 1;
+  animation: ulm-pulse 2s ease-out infinite;
+  transform-origin: center;
+}
+
+/* Second pulse, offset in time for a richer effect */
+.user-location-marker .ulm-pulse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #00b7e5;
+  opacity: 0.55;
+  animation: ulm-pulse 2s ease-out infinite;
+  animation-delay: 1s;
+}
+
+@keyframes ulm-pulse {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.6;
+  }
+  80% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+/* Respect user motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .user-location-marker .ulm-pulse,
+  .user-location-marker .ulm-pulse::after {
+    animation: none;
+    opacity: 0.3;
+  }
+}
+
+/* Selected-provider highlight: a hollow amber ring with a pulsing halo,
+   dropped on the provider a user jumped to via "Go To on Map". Hollow so the
+   facility marker shows through. Lives in global scope because Leaflet builds
+   divIcon elements outside React, same as the user-location marker above. */
+.sel-hl-icon {
+  background: transparent;
+  border: none;
+}
+
+.sel-hl-icon .sel-hl-ring {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  width: 32px;
+  height: 32px;
+  box-sizing: border-box;
+  background: transparent;
+  border: 5px solid #f5a623; /* amber — distinct from cyan locate + type colors */
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.9),
+    0 0 14px 3px rgba(245, 166, 35, 0.95),
+    inset 0 0 5px rgba(0, 0, 0, 0.35);
+  z-index: 3;
+  animation: sel-hl-ring 1.6s ease-in-out infinite;
+}
+
+.sel-hl-icon .sel-hl-pulse {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(245, 166, 35, 0.4);
+  z-index: 1;
+  animation: sel-hl-pulse 1.8s ease-out infinite;
+  transform-origin: center;
+}
+
+/* Second wave, offset half a cycle so the beacon never fully fades. */
+.sel-hl-icon .sel-hl-pulse2 {
+  animation-delay: 0.9s;
+  z-index: 2;
+}
+
+@keyframes sel-hl-pulse {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+/* Subtle breathing of the solid ring so it stays lively between pulse waves. */
+@keyframes sel-hl-ring {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sel-hl-icon .sel-hl-pulse {
+    animation: none;
+    opacity: 0.35;
+  }
+  .sel-hl-icon .sel-hl-ring {
+    animation: none;
+  }
+}
+
+.leaflet-tooltip.user-location-tooltip {
+  background: #00658a; /* darker cyan for the tooltip pill */
+  color: white;
+  border: none;
+  font: 700 0.74rem "Inter", sans-serif;
+  letter-spacing: 0.04em;
+  padding: 5px 10px;
+  border-radius: 4px;
+  box-shadow: var(--shadow);
+}
+
+.leaflet-tooltip.user-location-tooltip::before {
+  border-top-color: #00658a !important;
+}
+
+/* ---- Permanent municipal / township name labels ----
+   Rendered as non-interactive divIcon markers centered on each boundary
+   (see PovertyLayer). The divIcon anchors at (0,0) on the centroid, so we
+   translate(-50%, -50%) to center the text. A white halo (layered
+   text-shadow) keeps the text legible over the gray basemap and through the
+   poverty choropleth fill. Ported from the original app. */
+.boundary-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  text-align: center;
+  line-height: 1.1;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.95),
+    0 -1px 0 rgba(255, 255, 255, 0.95),
+    1px 0 0 rgba(255, 255, 255, 0.95),
+    -1px 0 0 rgba(255, 255, 255, 0.95),
+    1px 1px 1.5px rgba(255, 255, 255, 0.85),
+    -1px -1px 1.5px rgba(255, 255, 255, 0.85),
+    1px -1px 1.5px rgba(255, 255, 255, 0.85),
+    -1px 1px 1.5px rgba(255, 255, 255, 0.85);
+}
+
+/* Townships — subordinate: italic, gray, smaller */
+.township-label {
+  font: italic 600 0.78rem "Inter", sans-serif;
+  color: #5a5347;
+  letter-spacing: 0.02em;
+}
+
+/* Municipalities — primary: navy, larger, uppercase */
+.muni-label {
+  font: 700 0.85rem "Inter", sans-serif;
+  color: var(--navy-deep);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+
+/* "Your location" detail popup on the geolocation marker. */
+.user-location-popup .leaflet-popup-content {
+  margin: 12px 14px;
+}
+
+.ulp {
+  font: 500 0.82rem "Inter", sans-serif;
+  color: var(--ink);
+  min-width: 180px;
+}
+
+.ulp-title {
+  font: 700 0.68rem "Inter", sans-serif;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted, #6b7280);
+  margin-bottom: 7px;
+}
+
+.ulp-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.ulp-label {
+  flex: 0 0 76px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-soft, #6b7280);
+}

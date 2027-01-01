@@ -1,0 +1,391 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(21, 41, 74, 0.45);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+.modal {
+  width: 100%;
+  max-width: 440px;
+  max-height: calc(100dvh - 40px);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-card);
+  border-radius: 12px;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.pin {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.pin svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+.titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.type {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+
+.name {
+  margin: 2px 0 0;
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 500;
+  font-size: 1.2rem;
+  line-height: 1.2;
+  color: var(--navy);
+}
+
+.close {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border: none;
+  background: transparent;
+  color: var(--ink-soft);
+  border-radius: 50%;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.body {
+  padding: 18px 20px;
+  overflow-y: auto;
+}
+
+.section {
+  margin-bottom: 18px;
+}
+
+.section:last-child {
+  margin-bottom: 0;
+}
+
+.label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  margin-bottom: 6px;
+}
+
+.address {
+  font-size: 0.95rem;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+
+.kv {
+  font-size: 0.98rem;
+  color: var(--ink);
+}
+
+.kv a {
+  color: var(--navy);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  border: 1px solid var(--rule);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.gold {
+  background: var(--gold-soft);
+  border-color: var(--gold);
+  color: var(--navy-deep);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.actions a,
+.actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 12px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+/* Primary action, spans the full row above the Google Maps / Directions
+   links. Gold to read as the main call-to-action (matches the app accent). */
+.aGoto {
+  grid-column: 1 / -1;
+  border: none;
+  cursor: pointer;
+  background: var(--gold);
+  color: var(--navy-deep);
+  font-weight: 700;
+}
+
+.aGoto:hover {
+  filter: brightness(0.95);
+}
+
+.aMap {
+  background: var(--bg);
+  color: var(--navy);
+  border: 1px solid var(--rule);
+}
+
+.aMap:hover {
+  background: var(--rule-soft);
+}
+
+.aDir {
+  background: var(--navy);
+  color: #fff;
+}
+
+.aDir:hover {
+  background: var(--navy-deep);
+}
+
+/* Coordinates: lat/lng stacked on the left, a compact Copy button on the
+   right. Mirrors the .kv typography used elsewhere in the body. */
+.coordsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.coords {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.coordLabel {
+  display: inline-block;
+  width: 30px;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+}
+
+.copyBtn {
+  flex: none;
+  padding: 7px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--rule);
+  background: var(--bg);
+  color: var(--navy);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.copyBtn:hover {
+  background: var(--rule-soft);
+}
+
+/* Shown only when the clipboard is blocked: the link, selectable. */
+.shareFallback {
+  margin-top: 6px;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.shareFallback span {
+  user-select: all;
+}
+
+/* ---- "Suggest an update" form ---------------------------------------- */
+
+.updateToggle {
+  width: 100%;
+  padding: 9px 16px;
+  border-radius: 6px;
+  border: 1px dashed var(--rule);
+  background: var(--bg);
+  color: var(--navy);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.updateToggle:hover {
+  background: var(--rule-soft);
+  border-style: solid;
+}
+
+.updateForm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.updateHint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+
+.updateField {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1 1 0;
+}
+
+.updateFieldLabel {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.updateInput,
+.updateTextarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  font: 400 0.86rem "Inter", sans-serif;
+  color: var(--ink);
+  background: #fff;
+  outline: none;
+}
+
+.updateInput:focus,
+.updateTextarea:focus {
+  border-color: var(--navy);
+}
+
+.updateTextarea {
+  resize: vertical;
+  min-height: 60px;
+}
+
+.updateRow {
+  display: flex;
+  gap: 10px;
+}
+
+.updateActions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.updateSendHint {
+  margin: 6px 0 0;
+  font-size: 0.74rem;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+
+.updateAlt {
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--navy);
+  background: var(--bg);
+  color: var(--navy);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.updateAlt:hover {
+  background: var(--rule-soft);
+}
+
+.updateCancel {
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--rule);
+  background: var(--bg);
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.updateCancel:hover {
+  background: var(--rule-soft);
+}
+
+.updateSubmit {
+  padding: 8px 18px;
+  border-radius: 6px;
+  border: 1px solid var(--navy);
+  background: var(--navy);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.updateSubmit:hover {
+  background: var(--navy-deep, #0f2747);
+}
+
+@media (max-width: 560px) {
+  .updateRow {
+    flex-direction: column;
+  }
+}

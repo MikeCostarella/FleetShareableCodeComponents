@@ -1,0 +1,78 @@
+# health-access-core
+
+The shared code of the `<County>CountyHealthAccess` apps ("Access to Care":
+a map, list and reports of a county's health care providers over poverty,
+life-expectancy, CDC PLACES and food-access layers).
+
+Like voters-core, and unlike parcels-core, health-access-core **is the app**:
+`files/` mirrors a Health Access repo's root, and the sweep renders each file
+into each repo with the county's names filled in. What a county keeps for
+itself is listed in `files/react-app/HEALTH-ACCESS-CORE.md` (which ships
+inside every app) and in `COUNTY_OWNED_PREFIXES` in
+`Statehouse/scripts/health_access_core.py`.
+
+Built 1 January 2027 from ColumbianaCountyHealthAccess as it stood that day.
+
+## Who is on it
+
+A repo is a sweep target only if the Statehouse manifest gives it
+`"appKind": "Healthcare"` **and** it holds `react-app/health-access-core.json`.
+That file is the opt-in. Without it the sweep names the repo as "not on the
+core" and never writes to it.
+
+| Repo | On the core |
+|---|---|
+| ColumbianaCountyHealthAccess | yes (the first, 1.0.0) |
+| MahoningCountyHealthAccess | not yet |
+| AshtabulaCountyHealthAccess | not yet |
+| TrumbullHealthAccessMap | **no, and not planned**: it is the Trumbull County Combined Health District's own app. Do not opt it in without Mike saying so. |
+
+To opt a repo in: bring its county-owned files to the shape the library
+expects (`src/config/county.ts`, `scripts/county-providers.mjs`), create
+`react-app/health-access-core.json` holding `{ "exclude": [] }`, run the sweep
+in report mode and read every file it would change before `--apply`. Then
+rebuild the county's provider file and confirm it is byte-identical.
+
+## Placeholders
+
+Text files may use these, replaced exactly (so JSX `style={{ }}` and Actions
+`${{ }}` are untouched):
+
+| Token | Columbiana | Van Wert |
+|---|---|---|
+| `{{COUNTY}}` | Columbiana | Van Wert |
+| `{{COUNTY_UPPER}}` | COLUMBIANA | VAN WERT |
+| `{{county}}` | columbiana | vanwert |
+| `{{SLUG}}` | columbiana | van-wert |
+| `{{REPO}}` | ColumbianaCountyHealthAccess | VanWertCountyHealthAccess |
+| `{{FIPS}}` | 39029 | 39161 |
+
+`{{county}}` names the data files (`public/data/{{county}}.json`,
+`{{county}}-boundaries.json`); `{{SLUG}}` is the OhioCounties hub's county
+slug; `{{FIPS}}` comes from the manifest's `countyFips`. `.png` files are
+copied as they are.
+
+**County names in comments.** A comment that records where something was
+observed keeps the real county's name: it is provenance, true in every copy.
+Use a placeholder only where the comment is about *this* app's county.
+
+**No agency names.** The header reads "{{COUNTY}} County, Ohio". The library
+never names a health department or district; none of these apps is an agency's
+publication unless that agency has taken it on.
+
+## Making a change
+
+1. Edit under `health-access-core/files/`.
+2. Bump `VERSION` (patch for a fix, minor for new behaviour).
+3. Commit and push this repo.
+4. Sweep from Statehouse, report first:
+   ```powershell
+   cd C:\projects\Statehouse; python scripts\sync-shared-code.py --lib health-access-core
+   cd C:\projects\Statehouse; python scripts\sync-shared-code.py --lib health-access-core --apply
+   ```
+5. Type-check and build one swept app, then commit the changed repos through
+   Statehouse UI. Do not use "[skip ci]": the change reaches users only on a
+   redeploy.
+
+There is no test suite here yet. The check is each app's own
+`npx tsc --noEmit` and `npm run build`.

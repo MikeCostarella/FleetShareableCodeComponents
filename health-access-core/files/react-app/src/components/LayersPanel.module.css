@@ -1,0 +1,105 @@
+/* Map Layers drawer. Slides in from the right over the map canvas. Scoped
+   CSS module using the app's design tokens. */
+
+.drawer {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 800;
+  width: 240px;
+  max-width: calc(100% - 24px);
+  padding: 12px 14px 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  box-shadow: var(--shadow-lg);
+  font: 500 0.9rem "Inter", sans-serif;
+  color: var(--ink);
+  /* Hidden state: shifted out and non-interactive. */
+  opacity: 0;
+  transform: translateX(8px);
+  pointer-events: none;
+  transition:
+    opacity 0.16s ease,
+    transform 0.16s ease;
+}
+
+.drawer.open {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.title {
+  margin: 0;
+  font: 600 1rem "Fraunces", Georgia, serif;
+  color: var(--navy);
+}
+
+.close {
+  border: none;
+  background: transparent;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: var(--ink-soft);
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+.close:hover {
+  color: var(--ink);
+}
+
+.hint {
+  margin: 0 0 10px;
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 0;
+  cursor: pointer;
+  user-select: none;
+}
+
+.row input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--navy);
+  cursor: pointer;
+}
+
+.dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  flex: 0 0 auto;
+}
+
+/* Representative ramps from each overlay's color scheme. */
+.leDot {
+  background: linear-gradient(135deg, #d17a3f, #1e6f8e);
+}
+
+.povDot {
+  background: linear-gradient(135deg, #fee5d9, #a50f15);
+}
+
+.placesDot {
+  background: linear-gradient(135deg, #f2f0f7, #54278f);
+}
+
+.foodDot {
+  background: linear-gradient(135deg, #f0f0f0, #e6550d);
+}

@@ -1,0 +1,228 @@
+/* Right-side filter drawer, styled after the Hydrants app: a white panel
+   that slides in from the right edge, with collapsible groups and a pinned
+   footer. Non-modal: it's absolutely positioned inside the map canvas (no
+   backdrop), so the map and the other floating controls stay interactive
+   while it's open — matching the Layers/Help drawers' behaviour. */
+
+.panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 340px;
+  max-width: 88vw;
+  z-index: 1000; /* above the Help drawer (900) */
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-card);
+  border-left: 1px solid var(--rule);
+  box-shadow: var(--shadow-lg);
+  transform: translateX(100%);
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    transform 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+    visibility 0s linear 0.28s;
+}
+
+.panel.open {
+  transform: translateX(0);
+  pointer-events: auto;
+  visibility: visible;
+  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.panelTitle {
+  margin: 0;
+  font: 600 1.1rem "Fraunces", Georgia, serif;
+  color: var(--navy);
+}
+
+.close {
+  border: none;
+  background: transparent;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--ink-soft);
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+.close:hover {
+  color: var(--ink);
+}
+
+/* Scrollable middle region holding the groups. */
+.body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 8px 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+.group {
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.groupHead {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  color: var(--ink);
+}
+
+.groupHead:hover {
+  background: var(--bg);
+}
+
+.chevron {
+  flex: 0 0 auto;
+  font-size: 0.7rem;
+  color: var(--ink-soft);
+  transition: transform 0.18s ease;
+}
+
+.chevronOpen {
+  transform: rotate(90deg);
+}
+
+.groupTitle {
+  flex: 1 1 auto;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+
+/* Count badge of active selections, right-aligned in the header. */
+.badge {
+  flex: 0 0 auto;
+  min-width: 22px;
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--navy);
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+
+.groupBody {
+  padding: 4px 20px 14px;
+}
+
+.specSearch {
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 7px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  font: 400 0.85rem "Inter", sans-serif;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.specSearch:focus {
+  border-color: var(--navy);
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.scrollList {
+  max-height: 260px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.86rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.option input[type="checkbox"] {
+  flex: 0 0 auto;
+  accent-color: var(--navy);
+  width: 15px;
+  height: 15px;
+}
+
+.optionLabel {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* City rows: checkbox · name (grows) · right-aligned count. Counts come from
+   point-in-polygon jurisdiction assignment, so every county jurisdiction
+   appears; empties are greyed via .empty but stay toggleable. */
+.cityName {
+  flex: 1 1 auto;
+}
+
+.cityCount {
+  flex: 0 0 auto;
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem;
+  color: var(--muted, #6b7280);
+}
+
+.cityOption.empty .cityName,
+.cityOption.empty .cityCount {
+  opacity: 0.45;
+}
+
+/* Pinned footer with the clear action. */
+.footer {
+  flex: 0 0 auto;
+  padding: 14px 20px;
+  border-top: 1px solid var(--rule);
+}
+
+.clear {
+  width: 100%;
+  padding: 9px 16px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.clear:hover {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+
+@media (max-width: 720px) {
+  .panel {
+    width: 320px;
+  }
+}

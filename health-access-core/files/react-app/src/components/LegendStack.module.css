@@ -1,0 +1,32 @@
+/* Bottom-right stack for the tract-overlay legends (life expectancy, health
+   measures, food access). Each legend used to pin itself to bottom-right and
+   overlap when more than one was shown; this container anchors once and lets
+   the cards flow upward from the corner with a gap between them.
+
+   column-reverse so the newest/last legend sits nearest the corner and earlier
+   ones stack above it; align-items:flex-end keeps the narrower cards flush to
+   the right edge. pointer-events:none on the container with auto on children
+   lets map drags pass through the empty gaps between cards. */
+.legendStack {
+  position: absolute;
+  bottom: 28px;
+  right: 12px;
+  z-index: 500;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.legendStack > * {
+  pointer-events: auto;
+}
+
+@media (max-width: 720px) {
+  .legendStack {
+    bottom: 24px;
+    right: 8px;
+    gap: 8px;
+  }
+}

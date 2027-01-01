@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#1F3A5F" />
+
+    <!-- Installable app (PWA): icons + iOS "Add to Home Screen" support.
+         The manifest itself is generated at build time by vite-plugin-pwa. -->
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="/{{REPO}}/favicon-32x32.png"
+    />
+    <link
+      rel="apple-touch-icon"
+      href="/{{REPO}}/apple-touch-icon.png"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="Access to Care" />
+
+    <meta
+      name="description"
+      content="An interactive map, list and reports of health care providers across {{COUNTY}} County, Ohio: hospitals, clinics, pharmacies, dental, behavioral health and more. Filter by service and place, and share any view as a link."
+    />
+
+    <!-- Link preview for Facebook, LinkedIn, X and messaging apps (fleet
+         standard og-tags). og:url and og:image are this app's own Pages URL;
+         og-image.png is in public/, 1200x630. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="{{COUNTY}} County Access to Care" />
+    <meta
+      property="og:title"
+      content="{{COUNTY}} County Access to Care: find health care near you"
+    />
+    <meta
+      property="og:description"
+      content="An interactive map, list and reports of health care providers across {{COUNTY}} County, Ohio: hospitals, clinics, pharmacies, dental, behavioral health and more. Filter by service and place, and share any view as a link."
+    />
+    <meta property="og:url" content="https://mikecostarella.github.io/{{REPO}}/" />
+    <meta property="og:image" content="https://mikecostarella.github.io/{{REPO}}/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Map of {{COUNTY}} County, Ohio with health care providers marked by type, beside the Facility Key"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <title>{{COUNTY}} County Access to Care</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

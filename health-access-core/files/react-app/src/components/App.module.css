@@ -1,0 +1,505 @@
+.app {
+  display: grid;
+  /* header, view tabs, main, footer */
+  grid-template-rows: auto auto 1fr auto;
+  height: 100%;
+  min-height: 0;
+}
+
+/* ---- Footer ---- */
+.footer {
+  position: relative;
+  padding: 8px 24px;
+  background: var(--navy);
+  border-top: 1px solid var(--navy-deep);
+  color: var(--gold-soft);
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+  text-align: center;
+}
+
+.footerUpdated {
+  position: absolute;
+  right: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--gold-soft);
+  opacity: 0.85;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Header ---- */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 24px;
+  background: var(--navy);
+  color: #fff;
+  border-bottom: 3px solid var(--gold);
+}
+
+.headLeft {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.subtitle {
+  margin: 0 0 2px;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--gold-soft);
+}
+
+.title {
+  margin: 0;
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 500;
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+
+.meta {
+  text-align: right;
+  font-size: 0.85rem;
+  color: var(--gold-soft);
+}
+
+.helpBtn {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1.5px solid var(--gold-soft);
+  background: transparent;
+  color: #fff;
+  font: 600 1rem "Inter", sans-serif;
+  cursor: pointer;
+  line-height: 1;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.helpBtn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--gold);
+}
+
+.count {
+  display: block;
+  font-size: 0.85rem;
+  margin-top: 2px;
+}
+
+.count strong {
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- View tabs (Map / List / Reports), in the fleet's tab style ---- */
+.tabs {
+  display: flex;
+  gap: 2px;
+  padding: 0 16px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--rule);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tabs button {
+  flex: none;
+  padding: 9px 18px;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--ink-soft);
+  font: 600 0.86rem "Inter", sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tabs button:hover {
+  color: var(--navy);
+}
+
+.tabs button.tabActive {
+  color: var(--navy);
+  border-bottom-color: var(--gold);
+}
+
+.tabs button:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: -2px;
+}
+
+/* ---- Main: legend sidebar + map area ---- */
+.main {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  min-height: 0;
+  position: relative;
+  transition: grid-template-columns 0.22s ease;
+}
+
+/* Desktop rail-collapse: narrow the sidebar column to the icon rail so the
+   map reclaims the width. The mobile media query below uses a single column
+   regardless, so this only affects desktop. */
+.main[data-legend-collapsed="true"] {
+  grid-template-columns: 64px 1fr;
+}
+
+.mapArea {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  /* minmax(0, ...) lets the column be narrower than its widest child (the
+     search bar, a wide report), so a phone never gets a page wider than
+     its screen. */
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+
+/* The filter drawer is a non-modal panel inside .mapCanvas (see
+   FilterPanel.module.css); the map, zoom control, and overlay legends stay
+   usable while it's open. */
+
+.toolbarWrap {
+  position: relative;
+  z-index: 500;
+  padding: 10px 16px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--rule);
+}
+
+/* Locate me: sits under Leaflet's zoom buttons and matches their look. */
+.locateBtn {
+  position: absolute;
+  left: 10px;
+  top: 84px;
+  z-index: 500;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 2px solid rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+  background: #fff;
+  background-clip: padding-box;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.locateBtn:hover {
+  background-color: #f4f4f4;
+}
+
+.locateBtn[aria-pressed="true"] {
+  background-color: #1f7f96;
+  color: #fff;
+}
+
+.locateBtn[data-busy="true"] svg {
+  animation: locatePulse 1s ease-in-out infinite;
+}
+
+@keyframes locatePulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .locateBtn[data-busy="true"] svg {
+    animation: none;
+  }
+}
+
+/* The outlined census tract: a chip at the top of the map that removes it. */
+.tractChip {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 500;
+  max-width: calc(100% - 120px);
+  padding: 6px 12px;
+  border: 1px solid var(--navy);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--navy);
+  font: 600 0.8rem "Inter", sans-serif;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+.tractChip:hover {
+  background: #f4f4f4;
+}
+
+.tractChip:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+
+.locateBtn:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+
+/* One line under the search bar while locating, or when it cannot be done. */
+.geoMsg {
+  margin: 8px 2px 0;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+/* "Filters on:" strip under the search bar, in the fleet's colours: every
+   filter that is on as a chip with its own off switch. */
+.activeFilters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-top: 8px;
+  padding: 6px 10px;
+  border: 1px solid #ecd9a0;
+  border-radius: 6px;
+  background: #fff7e0;
+  color: #5c4a12;
+  font-size: 0.8rem;
+}
+
+.afLabel {
+  font-weight: 700;
+}
+
+.afChip {
+  padding: 3px 10px;
+  border: 1px solid #d9bf6a;
+  border-radius: 999px;
+  background: #fff;
+  color: #4a3b0c;
+  font: inherit;
+  font-size: 0.78rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.afChip:hover {
+  border-color: #b3261e;
+  color: #b3261e;
+}
+
+.afClear {
+  margin-left: auto;
+  padding: 4px 14px;
+  border: none;
+  border-radius: 999px;
+  background: #b3261e;
+  color: #fff;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.afClear:hover {
+  background: #8f1d17;
+}
+
+/* The one-line toggle is for phones (see the media query below). */
+.afToggle {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 2px;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.afCount {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #d9bf6a;
+  color: #4a3b0c;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.afChevron {
+  font-size: 0.9rem;
+  line-height: 1;
+  transition: transform 0.15s ease;
+}
+
+.activeFilters[data-open="true"] .afChevron {
+  transform: rotate(180deg);
+}
+
+.afChip:focus-visible,
+.afClear:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 1px;
+}
+
+/* clip, not hidden: a hidden box can still be scrolled by the browser, and a
+   phone does exactly that when focus lands on a drawer parked off its right
+   edge. The map then slides away and the drawer opens off-screen. */
+.mapCanvas {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  overflow: clip;
+}
+
+.overlayMsg {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1rem;
+  color: var(--ink-soft);
+  background: var(--bg);
+  z-index: 400;
+}
+
+.noResults {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 600;
+  background: #fff;
+  padding: 18px 24px;
+  border-radius: 8px;
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+}
+
+.noResults strong {
+  color: var(--navy);
+}
+
+.noResults p {
+  margin: 6px 0 0;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+
+/* Backdrop behind the mobile legend drawer */
+.backdrop {
+  display: none;
+}
+
+/* ---- Responsive: collapse sidebar into a drawer ---- */
+@media (max-width: 720px) {
+  .main {
+    grid-template-columns: 1fr;
+  }
+
+  .backdrop {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 700;
+    background: rgba(21, 41, 74, 0.35);
+  }
+
+  .header {
+    padding: 12px 16px;
+  }
+
+  /* Phone: the strip is one line until tapped, so the map keeps its room. */
+  .afToggle {
+    display: inline-flex;
+  }
+
+  .afWide {
+    display: none;
+  }
+
+  .activeFilters:not([data-open="true"]) .afChip {
+    display: none;
+  }
+
+  /* Phone: the three tabs share the width, each a full thumb target. */
+  .tabs {
+    padding: 0 6px;
+  }
+
+  .tabs button {
+    flex: 1;
+    padding: 11px 6px;
+  }
+
+  .title {
+    font-size: 1.35rem;
+  }
+
+  .meta {
+    font-size: 0.78rem;
+  }
+
+  /* Match the original's mobile header: drop the resource count, shrink the
+     credit/updated lines so the header stays compact. */
+  .count {
+    display: none;
+  }
+
+  /* Phone: the build time sits under the copyright line instead of on top of it. */
+  .footerUpdated {
+    display: block;
+    position: static;
+    transform: none;
+    margin-top: 2px;
+    font-size: 0.66rem;
+  }
+}
+
+/* ---- Map / list toggle ---- */
+
+.toolbarRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* The Toolbar flexes to fill; the view toggle keeps its intrinsic width. */
+.toolbarRow > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Wrapper that keeps the map (and its overlay controls) mounted across view
+   switches. Fills the canvas and is the positioning context for the
+   absolutely-positioned MapLayersControl / choropleth control panels. */
+.viewPane {
+  position: absolute;
+  inset: 0;
+}
+
+/* Hide the map pane without unmounting it, so Leaflet keeps its pan/zoom
+   state. display:none collapses it to zero size; ResourceMap re-runs
+   invalidateSize() when it becomes visible again to avoid gray gutters. */
+.hiddenPane {
+  display: none;
+}

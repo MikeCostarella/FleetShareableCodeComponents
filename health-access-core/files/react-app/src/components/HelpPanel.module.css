@@ -1,0 +1,128 @@
+/* Help drawer. Slides in from the right over the map, mirroring the Map Layers
+   drawer's presentation but wider and scrollable since it holds more content. */
+
+.drawer {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 900; /* above the Layers drawer (800) */
+  width: 340px;
+  max-width: calc(100% - 24px);
+  max-height: calc(100% - 24px);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-card);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  box-shadow: var(--shadow-lg);
+  font: 400 0.9rem "Inter", sans-serif;
+  color: var(--ink);
+  opacity: 0;
+  transform: translateX(8px);
+  pointer-events: none;
+  transition:
+    opacity 0.16s ease,
+    transform 0.16s ease;
+}
+
+.drawer.open {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px 8px;
+  border-bottom: 1px solid var(--rule-soft);
+  flex: 0 0 auto;
+}
+
+.title {
+  margin: 0;
+  font: 600 1rem "Fraunces", Georgia, serif;
+  color: var(--navy);
+}
+
+.close {
+  border: none;
+  background: transparent;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: var(--ink-soft);
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+.close:hover {
+  color: var(--ink);
+}
+
+.body {
+  padding: 10px 14px 14px;
+  overflow-y: auto;
+  flex: 1 1 auto;
+}
+
+.section {
+  margin: 12px 0 4px;
+  font: 600 0.82rem "Inter", sans-serif;
+  color: var(--navy);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.section:first-child {
+  margin-top: 0;
+}
+
+.body p {
+  margin: 4px 0 8px;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.body ul {
+  margin: 4px 0 8px;
+  padding-left: 18px;
+}
+
+.body li {
+  margin: 3px 0;
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+
+.note {
+  margin: 10px 0;
+  padding: 8px 10px;
+  background: var(--bg-soft, rgba(0, 0, 0, 0.03));
+  border-left: 3px solid var(--navy);
+  border-radius: 4px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+.footerLink {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule-soft);
+  font-size: 0.8rem;
+}
+
+.footerLink a {
+  color: var(--navy);
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .drawer {
+    width: calc(100% - 16px);
+    top: 8px;
+    right: 8px;
+  }
+}

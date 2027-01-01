@@ -1,0 +1,128 @@
+/* Main menu hamburger + dropdown, ported from the Hydrants pattern and
+   restyled for this app's tokens. The button sits in the navy header (white
+   bars on navy); the dropdown panel uses the light card surface. */
+
+.mainmenu {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #fff;
+}
+
+.btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.bars {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 20px;
+}
+
+.bars span {
+  display: block;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+/* Dropdown panel, anchored under the button. */
+.panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 1200;
+  min-width: 200px;
+  padding: 6px;
+  background: var(--bg-card);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  box-shadow: var(--shadow-lg);
+}
+
+.section {
+  padding: 8px 10px 4px;
+  font: 700 0.66rem "Inter", sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: transparent;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font: 500 0.92rem "Inter", sans-serif;
+  color: var(--ink);
+  text-decoration: none;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+.badge {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  background: var(--gold);
+  color: var(--navy-deep);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.item:hover {
+  background: var(--rule-soft);
+}
+
+.item:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.item:disabled:hover {
+  background: transparent;
+}
+
+.hint {
+  flex: 0 0 auto;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+}
+
+/* Active VIEW item: filled navy pill, matching the app's primary accent. */
+.item.active {
+  background: var(--navy);
+  color: #fff;
+}
+
+.item.active:hover {
+  background: var(--navy-deep);
+}
+
+.divider {
+  height: 1px;
+  margin: 6px 4px;
+  background: var(--rule-soft);
+}
