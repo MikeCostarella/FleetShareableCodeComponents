@@ -34,8 +34,12 @@ const OUT = resolve(__dirname, "../public/data/{{county}}.json");
 // The county's own inputs: which county, the coordinate box, known bad
 // coordinates, and the three hand-kept lists that reconcile the state file with
 // HRSA's health center sites (see scripts/county-providers.mjs).
-//   HRSA_FQHC        state records that are HRSA sites: typed FQHC; their
-//                    service flags stay those of the category the state filed.
+//   HRSA_FQHC        state records that are HRSA sites: typed FQHC. A Set of
+//                    keys, or a Map of key -> options for a record that needs
+//                    them: { flagsAs: "<type>" } takes that type's service
+//                    flags (default: the flags of the category the state
+//                    filed), { keepSpecialty: true } leaves the state's
+//                    category as the specialty (default: the FQHC specialty).
 //   HRSA_NOT_LISTED  records the state calls an FQHC at an address HRSA does
 //                    not list: Map of key -> the type to show instead.
 //   HRSA_ADDITIONS   HRSA sites the state file has no record for; `flagsAs` is
@@ -300,7 +304,10 @@ for (let i = 1; i < rows.length; i++) {
 
   const classified = classify(rawName, category, desc);
   const hrsaKey = up(rawName) + "|" + up(col(r, "LOCATIONADDRESSLINE1"));
-  const hrsaFqhc = HRSA_FQHC.has(hrsaKey);
+  const hrsaOpt = HRSA_FQHC.has(hrsaKey)
+    ? (HRSA_FQHC instanceof Map ? HRSA_FQHC.get(hrsaKey) ?? {} : {})
+    : null;
+  const hrsaFqhc = hrsaOpt !== null;
   const type = hrsaFqhc
     ? FQHC_TYPE
     : (HRSA_NOT_LISTED.get(hrsaKey) ?? classified);
@@ -327,10 +334,13 @@ for (let i = 1; i < rows.length; i++) {
     zip: (col(r, "LOCATIONZIP") || "").slice(0, 5),
     lat,
     lng,
-    specialty: hrsaFqhc ? FQHC_SPECIALTY : category || desc || null,
+    specialty:
+      hrsaFqhc && !hrsaOpt.keepSpecialty
+        ? FQHC_SPECIALTY
+        : category || desc || null,
     phone: formatPhone(col(r, "VOICEPHONE")),
     web: normalizeWeb(col(r, "WEBSITE")),
-    services: services(hrsaFqhc ? classified : type, rawName),
+    services: services(hrsaFqhc ? (hrsaOpt.flagsAs ?? classified) : type, rawName),
     jurisdiction: undefined,
   });
 }

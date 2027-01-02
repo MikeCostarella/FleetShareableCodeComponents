@@ -23,8 +23,8 @@ core" and never writes to it.
 | Repo | On the core |
 |---|---|
 | ColumbianaCountyHealthAccess | yes (the first, 1.0.0) |
-| MahoningCountyHealthAccess | not yet |
-| AshtabulaCountyHealthAccess | not yet |
+| MahoningCountyHealthAccess | yes (1.1.0; keeps its own root .gitignore) |
+| AshtabulaCountyHealthAccess | yes (1.1.0; keeps its own root .gitignore) |
 | TrumbullHealthAccessMap | **no, and not planned**: it is the Trumbull County Combined Health District's own app. Do not opt it in without Mike saying so. |
 
 To opt a repo in: bring its county-owned files to the shape the library
@@ -73,6 +73,13 @@ publication unless that agency has taken it on.
 5. Type-check and build one swept app, then commit the changed repos through
    Statehouse UI. Do not use "[skip ci]": the change reaches users only on a
    redeploy.
+
+## Versions
+
+- **1.1.0** (1 Jan 2027): `HRSA_FQHC` in a county's `county-providers.mjs` may be a Map of
+  key -> `{ flagsAs, keepSpecialty }` as well as a plain Set, so Mahoning and Ashtabula
+  rebuild their provider files byte for byte. Mahoning and Ashtabula opted in.
+- **1.0.0** (1 Jan 2027): first release, from ColumbianaCountyHealthAccess.
 
 There is no test suite here yet. The check is each app's own
 `npx tsc --noEmit` and `npm run build`.
