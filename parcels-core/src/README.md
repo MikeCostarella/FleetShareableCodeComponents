@@ -135,6 +135,19 @@ or null when the parcel has no coordinate. Each county's `components/PointDialog
 Statehouse `scripts/add-legislators-button.py`). A repo that vendors 1.16.0 without the button
 simply does not offer the link.
 
+1.17.0: a parcel's property taxes (2 Jan 2027). `data/propertyTaxLink.ts` builds the link into the
+fleet's Ohio Property Taxes app for a parcel's point:
+`propertyTaxUrl(point, COUNTY_NAME)` -> `.../OhioPropertyTaxes/#/at/<lat>,<lon>?home=<value>&owner=0&class=2&for=Parcel <number>, <County> County`,
+or null when the parcel has no coordinate. `home` (with `owner=0`) is sent only where the county's
+file has the Auditor's figures (45 of the 88) and the parcel is taxed in the ordinary way;
+`propertyTaxValue(point)` is that value, or null. It is the market value, or the assessed value
+divided by 0.35 where that is clearly lower (farmland in CAUV). `class=2` goes with mineral,
+industrial, commercial and public utility parcels. The app finds the taxing district from the
+point; the file's own taxing district is a local name or code and is not used. Each county's
+`components/PointDialog.tsx` shows a "Property Taxes" button after State Legislators when it
+returns a link, and its hover text says whether the estimate is run on the parcel's value. A repo
+that vendors 1.17.0 without the button simply does not offer the link.
+
 ## What is NOT in here
 
 Everything county-specific, which the app keeps:
