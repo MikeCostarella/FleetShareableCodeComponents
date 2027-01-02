@@ -17,7 +17,7 @@ library file this county must keep its own version of is listed there under
 | `react-app/src/config/county.ts` | where the map opens, the opening zoom, the county's box for "Locate me" |
 | `react-app/src/data/jurisdictions.ts` | the county's cities, villages and townships |
 | `react-app/src/data/povertyData.ts` | ACS poverty by place and township (typed in from data.census.gov) |
-| `react-app/src/data/lifeExpectancyData.ts` | CDC/NCHS life expectancy by tract (typed in from data.cdc.gov) and the county code in the tract query |
+| `react-app/src/data/lifeExpectancyData.ts` | CDC/NCHS life expectancy by tract (its `LE_DATA` line is filled by `scripts/convert-life-expectancy.mjs`) and the county code in the tract query |
 | `react-app/scripts/county-providers.mjs` | the county name in the state file, the coordinate box, known bad coordinates, the three HRSA health center lists |
 | `react-app/public/data/*` | providers, boundaries, CDC PLACES and food-access snapshots |
 | `react-app/public/og-image.png` | the link-preview picture |
@@ -27,14 +27,17 @@ library file this county must keep its own version of is listed there under
 
 Everything else under `react-app/src` and `react-app/scripts`, plus
 `index.html`, `vite.config.ts`, `package.json`, the deploy workflow,
-`scripts/convert-places.mjs` and `Documents/USER-MANUAL.md`, is the library's.
+`scripts/convert-places.mjs`, `scripts/convert-life-expectancy.mjs` and
+`Documents/USER-MANUAL.md`, is the library's.
 
 ## Rebuilding the county's data
 
-From `react-app` (PowerShell on lvp-01; the first needs the CDC server):
+PowerShell on lvp-01 (the first two need the CDC servers, which the session
+shell cannot reach):
 
 ```powershell
 cd C:\projects\{{REPO}}; node scripts\convert-places.mjs
+cd C:\projects\{{REPO}}; node scripts\convert-life-expectancy.mjs
 cd C:\projects\{{REPO}}\react-app; node scripts\convert-food-access.mjs
 cd C:\projects\{{REPO}}\react-app; node scripts\convert-providers.mjs; node scripts\assign-jurisdictions.mjs
 ```

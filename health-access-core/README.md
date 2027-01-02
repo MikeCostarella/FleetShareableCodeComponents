@@ -25,6 +25,7 @@ core" and never writes to it.
 | ColumbianaCountyHealthAccess | yes (the first, 1.0.0) |
 | MahoningCountyHealthAccess | yes (1.1.0; keeps its own root .gitignore) |
 | AshtabulaCountyHealthAccess | yes (1.1.0; keeps its own root .gitignore) |
+| LucasCountyHealthAccess | yes (1.2.0; the first county scaffolded from the core) |
 | TrumbullHealthAccessMap | **no, and not planned**: it is the Trumbull County Combined Health District's own app. Do not opt it in without Mike saying so. |
 
 To opt a repo in: bring its county-owned files to the shape the library
@@ -32,6 +33,23 @@ expects (`src/config/county.ts`, `scripts/county-providers.mjs`), create
 `react-app/health-access-core.json` holding `{ "exclude": [] }`, run the sweep
 in report mode and read every file it would change before `--apply`. Then
 rebuild the county's provider file and confirm it is byte-identical.
+
+## A new county
+
+```powershell
+cd C:\projects\Statehouse; python scripts\new-county-health-access.py Lucas --dry-run
+cd C:\projects\Statehouse; python scripts\new-county-health-access.py Lucas
+```
+
+The scaffold renders `files/`, fills the county's own files from `templates/`
+(map centre and box, jurisdictions and boundaries from OhioJurisdictions, empty
+poverty and life-expectancy data, blank HRSA lists), copies the statewide
+provider export, cuts the USDA extract, builds the provider file, draws a
+stand-in link preview, runs `git init` and registers the repo in the Statehouse
+manifest, MyWebSite and OhioCounties. It prints what is still to do by hand:
+CDC PLACES, life expectancy, poverty, the HRSA check.
+
+`templates/` is used once, by the scaffold. The sweep never reads it.
 
 ## Placeholders
 
@@ -76,6 +94,9 @@ publication unless that agency has taken it on.
 
 ## Versions
 
+- **1.2.0** (1 Jan 2027): `scripts/convert-life-expectancy.mjs` fills a county's life
+  expectancy from data.cdc.gov; `templates/` and Statehouse's
+  `new-county-health-access.py` scaffold a new county. LucasCountyHealthAccess created.
 - **1.1.0** (1 Jan 2027): `HRSA_FQHC` in a county's `county-providers.mjs` may be a Map of
   key -> `{ flagsAs, keepSpecialty }` as well as a plain Set, so Mahoning and Ashtabula
   rebuild their provider files byte for byte. Mahoning and Ashtabula opted in.

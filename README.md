@@ -15,7 +15,7 @@ live here:
 | **voters-core** | the whole `<County>CountyVoters` app (scripts, UI, workflow) as templates with the county's names as placeholders; rendered, not copied. `new-county-voters.py` scaffolds a county from it | every `*CountyVoters` app (3 of 88, Oct 2026) |
 | **help** | the help drawer: topics registered as data (id, group, title, JSX body, keywords, see-also), search, contents, contextual "?" buttons, the ? key; non-modal, focus-managed | opt-in: OhioLiquorPermits (pilot, Nov 2026) |
 | **scheduled-jobs** | every scheduled GitHub Actions job across a set of repos: plain-words schedule, next run, last result, warnings, enable / disable / run now. Two halves: `src/` (server) and `ui/` (React panel) | StatehouseUI, CSCI5802Fall2026Management, CSCI5802Fall2026Student |
-| **health-access-core** | the whole `<County>CountyHealthAccess` app ("Access to Care": provider map, list, reports, overlays) as templates with the county's names as placeholders; rendered, not copied, like voters-core | opt-in by file (`react-app/health-access-core.json`): Columbiana, Mahoning, Ashtabula; never TrumbullHealthAccessMap |
+| **health-access-core** | the whole `<County>CountyHealthAccess` app ("Access to Care": provider map, list, reports, overlays) as templates with the county's names as placeholders; rendered, not copied, like voters-core | opt-in by file (`react-app/health-access-core.json`): Columbiana, Mahoning, Ashtabula, Lucas; never TrumbullHealthAccessMap. `new-county-health-access.py` scaffolds a county from it |
 
 Until 27 September 2026 the master copy of parcels-core was whatever sat in
 `FranklinCountyParcels/react-app/src/vendor/parcels-core`. That meant one
@@ -55,8 +55,9 @@ voters-core/
   files/     -> rendered into <County>CountyVoters\ (the repo root)          (VERSION 1.0.0)
   templates/ -> county.ts, README.md, CHANGES.md: used once, by new-county-voters.py
 health-access-core/
-  files/     -> rendered into <County>CountyHealthAccess\ (the repo root)    (VERSION 1.1.0)
+  files/     -> rendered into <County>CountyHealthAccess\ (the repo root)    (VERSION 1.2.0)
                opt-in: only repos holding react-app/health-access-core.json
+  templates/ -> the county-owned starter files: used once, by new-county-health-access.py
 test-harness/
   county.ts  -> stands in for an app's src/config/county.ts during tests
 vitest.config.ts, package.json, .github/workflows/test.yml
