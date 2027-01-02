@@ -94,6 +94,8 @@ publication unless that agency has taken it on.
 
 ## Versions
 
+- **1.3.1** - repeat license rows also merge on name, type and street address (suite included), for rows the state geocoded to different spots.
+
 - **1.3.0** (1 Jan 2027): the Layers panel stays on the map and collapses with a chevron;
   `scripts/build-tract-crosswalk.mjs` and the carry-over of life expectancy and food access
   from 2010 tracts onto 2020 tracts; nameless state records get a label; near-repeat license

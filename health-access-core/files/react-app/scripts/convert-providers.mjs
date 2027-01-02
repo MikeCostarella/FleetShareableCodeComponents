@@ -215,6 +215,26 @@ function dedupeName(name) {
     .trim();
 }
 
+/** A street address reduced to a comparable form: punctuation out, the common
+ *  street words and directions abbreviated, "SUITE"/"UNIT"/"#" as STE. The
+ *  suite stays in, so two offices in one building are still two. */
+const ADDR_WORDS = {
+  ROAD: "RD", STREET: "ST", AVENUE: "AVE", AVE: "AVE", DRIVE: "DR", BOULEVARD: "BLVD",
+  HIGHWAY: "HWY", LANE: "LN", COURT: "CT", PARKWAY: "PKWY", PLACE: "PL", CIRCLE: "CIR",
+  TRAIL: "TRL", NORTH: "N", SOUTH: "S", EAST: "E", WEST: "W",
+  SUITE: "STE", UNIT: "STE", APT: "STE", ROOM: "STE", RM: "STE",
+};
+function dedupeAddr(line1, line2, zip) {
+  const words = up(line1 + " " + line2)
+    .replace(/#/g, " STE ")
+    .replace(/[^A-Z0-9 ]/g, " ")
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => ADDR_WORDS[w] ?? w);
+  if (!words.length || !/^\d/.test(words[0])) return ""; // no street number: don't trust it
+  return words.join(" ") + " " + zip;
+}
+
 /** Derive boolean service flags from the final type + name. */
 function services(type, name) {
   const s = {
@@ -274,7 +294,9 @@ const col = (r, name) => (r[idx[name]] ?? "").trim();
 const out = [];
 const seen = new Set();
 const seenExact = new Set();
+const seenAddr = new Set();
 let merged = 0;
+let mergedByAddr = 0;
 let dropped = 0;
 let skippedNonHuman = 0;
 let deduped = 0;
@@ -333,7 +355,8 @@ for (let i = 1; i < rows.length; i++) {
   // OneSource files a facility once per license, often with the name typed a
   // little differently each time ("Abc Health Care Inc" / "Abc Health Care,
   // Inc"). One pin per facility: same name once punctuation and company
-  // suffixes are ignored, same type, same spot (to about 100 m).
+  // suffixes are ignored, same type, and either the same spot (to about 100 m)
+  // or the same street address.
   // Exact repeats (same name, type and coordinates) are dropped first, as they
   // always were. A near repeat is dropped too, but still uses up an id, so the
   // ids of the records that remain are the ones they had before this rule.
@@ -345,12 +368,25 @@ for (let i = 1; i < rows.length; i++) {
   seenExact.add(exactKey);
   const key =
     dedupeName(shownName) + "|" + type + "|" + lat.toFixed(3) + "|" + lng.toFixed(3);
-  if (seen.has(key)) {
+  // The state geocodes each license row on its own, so the same address can
+  // land a few hundred feet apart. Same name, same type and the same street
+  // address (suite included) is the same facility wherever the pin fell.
+  const addrPart = dedupeAddr(
+    col(r, "LOCATIONADDRESSLINE1"),
+    col(r, "LOCATIONADDRESSLINE2"),
+    (col(r, "LOCATIONZIP") || "").slice(0, 5),
+  );
+  const addrKey = addrPart ? dedupeName(shownName) + "|" + type + "|" + addrPart : "";
+  if (seen.has(key) || (addrKey && seenAddr.has(addrKey))) {
+    if (!seen.has(key)) mergedByAddr++;
     merged++;
     seq++;
+    seen.add(key);
+    if (addrKey) seenAddr.add(addrKey);
     continue;
   }
   seen.add(key);
+  if (addrKey) seenAddr.add(addrKey);
 
   const addr2 = col(r, "LOCATIONADDRESSLINE2");
   const addr =
@@ -406,6 +442,7 @@ console.log("  dropped (no coords): " + dropped);
 console.log("  skipped (veterinary/animal): " + skippedNonHuman);
 console.log("  deduped (duplicate license rows): " + deduped);
 console.log("  merged (same facility, name typed differently): " + merged);
+console.log("    of those, matched by street address (pins apart): " + mergedByAddr);
 console.log("By type:");
 for (const [t, n] of Object.entries(byType).sort((a, b) => b[1] - a[1]))
   console.log("  " + String(n).padStart(4) + "  " + t);
