@@ -1,5 +1,7 @@
-/* Map Layers drawer. Slides in from the right over the map canvas. Scoped
-   CSS module using the app's design tokens. */
+/* Map Layers panel: the fleet's floating map panel, always on the map at the
+   top right. Collapsed it is only its header (title, how many overlays are on,
+   chevron); expanded it adds the base map choice and the overlay toggles.
+   Scoped CSS module using the app's design tokens. */
 
 .drawer {
   position: absolute;
@@ -8,53 +10,69 @@
   z-index: 800;
   width: 240px;
   max-width: calc(100% - 24px);
-  padding: 12px 14px 14px;
   background: var(--bg-card);
   border: 1px solid var(--rule);
   border-radius: 8px;
   box-shadow: var(--shadow-lg);
   font: 500 0.9rem "Inter", sans-serif;
   color: var(--ink);
-  /* Hidden state: shifted out and non-interactive. */
-  opacity: 0;
-  transform: translateX(8px);
-  pointer-events: none;
-  transition:
-    opacity 0.16s ease,
-    transform 0.16s ease;
+  overflow: hidden;
 }
 
-.drawer.open {
-  opacity: 1;
-  transform: none;
-  pointer-events: auto;
+/* Collapsed: as narrow as its header, so it covers little of the map. */
+.drawer.collapsed {
+  width: auto;
 }
 
 .head {
+  width: 100%;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 4px;
+  gap: 8px;
+  padding: 9px 12px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: var(--navy);
+}
+
+.head:hover {
+  background: var(--bg);
+}
+
+.head:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: -2px;
 }
 
 .title {
+  flex: 1;
   margin: 0;
+  text-align: left;
   font: 600 1rem "Fraunces", Georgia, serif;
   color: var(--navy);
 }
 
-.close {
-  border: none;
-  background: transparent;
-  font-size: 1.4rem;
-  line-height: 1;
-  color: var(--ink-soft);
-  cursor: pointer;
-  padding: 0 2px;
+.count {
+  font: 600 0.72rem "Inter", sans-serif;
+  color: var(--bg-card);
+  background: var(--navy);
+  border-radius: 999px;
+  padding: 2px 8px;
+  white-space: nowrap;
 }
 
-.close:hover {
-  color: var(--ink);
+.chev {
+  transition: transform 0.2s;
+  color: var(--ink-soft);
+}
+
+.collapsed .chev {
+  transform: rotate(-90deg);
+}
+
+.body {
+  padding: 2px 14px 14px;
 }
 
 .hint {

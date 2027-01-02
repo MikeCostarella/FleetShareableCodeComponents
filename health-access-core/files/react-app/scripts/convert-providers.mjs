@@ -205,6 +205,16 @@ function classify(name, category, desc) {
   return "Other";
 }
 
+/** The name with punctuation and company suffixes removed, for spotting the
+ *  same facility filed more than once. */
+function dedupeName(name) {
+  return up(name)
+    .replace(/[^A-Z0-9 ]/g, " ")
+    .replace(/\b(LLC|INC|INCORPORATED|CORP|CORPORATION|CO|LTD|PLLC|PC)\b/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 /** Derive boolean service flags from the final type + name. */
 function services(type, name) {
   const s = {
@@ -263,6 +273,8 @@ const col = (r, name) => (r[idx[name]] ?? "").trim();
 
 const out = [];
 const seen = new Set();
+const seenExact = new Set();
+let merged = 0;
 let dropped = 0;
 let skippedNonHuman = 0;
 let deduped = 0;
@@ -312,9 +324,30 @@ for (let i = 1; i < rows.length; i++) {
     ? FQHC_TYPE
     : (HRSA_NOT_LISTED.get(hrsaKey) ?? classified);
 
-  const key = up(rawName) + "|" + type + "|" + lat.toFixed(5) + "|" + lng.toFixed(5);
-  if (seen.has(key)) {
+  // A state record with no name (some lab certificates) gets a label from its
+  // category, so the list never shows a blank row.
+  const shownName =
+    titleCase(rawName) ||
+    "Unnamed (" + (category === "CLIA" ? "CLIA lab" : category || desc || "state record") + ")";
+
+  // OneSource files a facility once per license, often with the name typed a
+  // little differently each time ("Abc Health Care Inc" / "Abc Health Care,
+  // Inc"). One pin per facility: same name once punctuation and company
+  // suffixes are ignored, same type, same spot (to about 100 m).
+  // Exact repeats (same name, type and coordinates) are dropped first, as they
+  // always were. A near repeat is dropped too, but still uses up an id, so the
+  // ids of the records that remain are the ones they had before this rule.
+  const exactKey = up(rawName) + "|" + type + "|" + lat.toFixed(5) + "|" + lng.toFixed(5);
+  if (seenExact.has(exactKey)) {
     deduped++;
+    continue;
+  }
+  seenExact.add(exactKey);
+  const key =
+    dedupeName(shownName) + "|" + type + "|" + lat.toFixed(3) + "|" + lng.toFixed(3);
+  if (seen.has(key)) {
+    merged++;
+    seq++;
     continue;
   }
   seen.add(key);
@@ -326,7 +359,7 @@ for (let i = 1; i < rows.length; i++) {
 
   out.push({
     id: "AC-" + String(++seq).padStart(4, "0"),
-    name: titleCase(rawName),
+    name: shownName,
     type,
     addr: addr.trim(),
     city: titleCase(col(r, "LOCATIONCITY")),
@@ -372,6 +405,7 @@ console.log("{{COUNTY}} providers written: " + out.length);
 console.log("  dropped (no coords): " + dropped);
 console.log("  skipped (veterinary/animal): " + skippedNonHuman);
 console.log("  deduped (duplicate license rows): " + deduped);
+console.log("  merged (same facility, name typed differently): " + merged);
 console.log("By type:");
 for (const [t, n] of Object.entries(byType).sort((a, b) => b[1] - a[1]))
   console.log("  " + String(n).padStart(4) + "  " + t);

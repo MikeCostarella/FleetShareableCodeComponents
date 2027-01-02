@@ -3,8 +3,9 @@ import BaseMapPicker from "../vendor/basemaps/BaseMapPicker";
 import type { BaseMapId } from "../vendor/basemaps/basemaps";
 
 interface LayersPanelProps {
+  /** Expanded (true) or collapsed to its header (false). */
   open: boolean;
-  onClose: () => void;
+  onToggle: () => void;
   /** Base map choice and its setter (useBaseMap in App). */
   baseMap: BaseMapId;
   onBaseMapChange: (id: BaseMapId) => void;
@@ -19,16 +20,18 @@ interface LayersPanelProps {
 }
 
 /**
- * Map Layers drawer, opened from the main menu's "Map Layers…" item. Holds
- * the choropleth overlay toggles (life expectancy, poverty rate) that used to
- * live in the floating top-right card. Overlays are map-only, so this drawer
- * is only reachable in map view (the menu hides the item in list view) and
- * App closes it on a switch to list. Mirrors the Filters drawer's slide-in
- * presentation for a consistent feel.
+ * Map Layers panel: the fleet's floating map panel, always on the map at the
+ * top right, collapsed to its header until the chevron is pressed. Holds the
+ * base map choice and the four overlay toggles, so a layer is one click away
+ * (it used to be reachable only through the main menu, and closed with an X).
+ * The menu's "Map Layers…" item still exists and opens this same panel. The
+ * header says how many overlays are on, so a shaded map is never a mystery
+ * while the panel is collapsed. Same header-and-chevron pattern as the
+ * overlay legends at the bottom right.
  */
 export function LayersPanel({
   open,
-  onClose,
+  onToggle,
   baseMap,
   onBaseMapChange,
   leVisible,
@@ -40,24 +43,39 @@ export function LayersPanel({
   foodVisible,
   onToggleFood,
 }: LayersPanelProps) {
+  const on = [leVisible, povertyVisible, placesVisible, foodVisible].filter(
+    Boolean,
+  ).length;
   return (
     <div
-      className={`${styles.drawer} ${open ? styles.open : ""}`}
-      role="dialog"
+      className={`${styles.drawer} ${open ? styles.open : styles.collapsed}`}
+      role="group"
       aria-label="Map layers"
-      aria-hidden={!open}
     >
-      <div className={styles.head}>
-        <h3 className={styles.title}>Map Layers</h3>
-        <button
-          className={styles.close}
-          onClick={onClose}
-          aria-label="Close map layers"
-        >
-          &times;
-        </button>
-      </div>
+      <button
+        className={styles.head}
+        aria-expanded={open}
+        onClick={onToggle}
+        title={
+          open
+            ? "Collapse the layers panel"
+            : "Map layers: choose the base map and turn overlays on or off" +
+              (on ? ` (${on} overlay${on === 1 ? "" : "s"} on)` : "")
+        }
+      >
+        <span className={styles.title}>Layers</span>
+        {on > 0 && (
+          <span className={styles.count} aria-label={`${on} overlays on`}>
+            {on} on
+          </span>
+        )}
+        <span className={styles.chev} aria-hidden="true">
+          ▾
+        </span>
+      </button>
 
+      {open && (
+        <div className={styles.body}>
       <BaseMapPicker
         value={baseMap}
         onChange={onBaseMapChange}
@@ -116,6 +134,8 @@ export function LayersPanel({
         />
         <span>Food access</span>
       </label>
+        </div>
+      )}
     </div>
   );
 }

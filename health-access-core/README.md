@@ -94,6 +94,11 @@ publication unless that agency has taken it on.
 
 ## Versions
 
+- **1.3.0** (1 Jan 2027): the Layers panel stays on the map and collapses with a chevron;
+  `scripts/build-tract-crosswalk.mjs` and the carry-over of life expectancy and food access
+  from 2010 tracts onto 2020 tracts; nameless state records get a label; near-repeat license
+  rows merge into one pin (ids of the remaining records do not move); the tract hover writes
+  tract numbers as the reports do.
 - **1.2.0** (1 Jan 2027): `scripts/convert-life-expectancy.mjs` fills a county's life
   expectancy from data.cdc.gov; `templates/` and Statehouse's
   `new-county-health-access.py` scaffold a new county. LucasCountyHealthAccess created.

@@ -25,6 +25,9 @@ export interface FoodAccessProps {
   /** 1 = urban tract, 0 = rural. */
   urban: number | null;
   pop: number | null;
+  /** Set when the flag was carried over from the 2010 tract (11-digit GEOID)
+   *  that covers most of this 2020 tract (scripts/build-tract-crosswalk.mjs). */
+  from2010?: string;
 }
 
 export type FoodAccessFC = FeatureCollection<Geometry, FoodAccessProps>;

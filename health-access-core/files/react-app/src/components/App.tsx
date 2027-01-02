@@ -619,12 +619,13 @@ export default function App() {
                   />
                   <FoodAccessControls visible={foodVisible} />
                 </div>
-                {/* Map Layers drawer, opened from the main menu. */}
+                {/* Map Layers panel: always on the map, collapsed until its
+                    chevron (or the menu's Map Layers item) opens it. */}
                 <LayersPanel
                   open={layersOpen}
                   baseMap={baseMap}
                   onBaseMapChange={setBaseMap}
-                  onClose={() => setLayersOpen(false)}
+                  onToggle={() => setLayersOpen((v) => !v)}
                   leVisible={leVisible}
                   povertyVisible={povertyVisible}
                   onToggleLe={() => setLeVisible((v) => !v)}

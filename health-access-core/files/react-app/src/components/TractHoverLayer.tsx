@@ -25,6 +25,7 @@ import {
 import { LE_DATA } from "../data/lifeExpectancyData";
 import { FOOD_ACCESS_DATA_URL, type FoodAccessFC } from "../data/foodAccessData";
 import { locateJurisdiction } from "../utils/locateJurisdiction";
+import { tractLabel } from "../data/tractHealth";
 
 interface TractHoverLayerProps {
   /** Which overlays are currently on — drives which rows appear. */
@@ -55,7 +56,9 @@ export default function TractHoverLayer({
 }: TractHoverLayerProps) {
   const map = useMap();
   const placesRef = useRef<PlacesFC | null>(null);
-  const foodRef = useRef<Map<string, number | null> | null>(null);
+  const foodRef = useRef<Map<string, { fd: number | null; from?: string }> | null>(
+    null,
+  );
   const layerRef = useRef<L.GeoJSON | null>(null);
   // geoid -> jurisdiction label ("Girard (City)", "Warren (Township)"),
   // resolved once per tract from its centroid and cached for the session.
@@ -80,6 +83,8 @@ export default function TractHoverLayer({
 
   // Build the tooltip HTML for a tract from whatever overlays are active.
   function buildHtml(geoid: string, placesProps: PlacesProps | null): string {
+    // 2010 tracts whose figures this 2020 tract is showing (see the crosswalk).
+    const carriedFrom = new Set<string>();
     const s = stateRef.current;
     const rows: string[] = [];
 
@@ -101,16 +106,18 @@ export default function TractHoverLayer({
           `<span>Life expectancy</span>` +
             `<span class="th-val">${rec.le.toFixed(1)} yrs</span>`,
         );
+        if (rec.from) carriedFrom.add(rec.from);
       }
     }
 
     if (s.foodVisible) {
-      const fd = foodRef.current?.get(geoid);
-      if (fd != null) {
+      const food = foodRef.current?.get(geoid);
+      if (food && food.fd != null) {
         rows.push(
           `<span>Food access</span>` +
-            `<span class="th-val">${fd === 1 ? "Food desert" : "Not a desert"}</span>`,
+            `<span class="th-val">${food.fd === 1 ? "Food desert" : "Not a desert"}</span>`,
         );
+        if (food.from) carriedFrom.add(food.from);
       }
     }
 
@@ -118,7 +125,7 @@ export default function TractHoverLayer({
     const juris = jurisRef.current.get(geoid);
     const locBits: string[] = [];
     if (juris) locBits.push(escapeHtml(juris));
-    locBits.push(`Census tract ${escapeHtml(geoid.slice(5))}`);
+    locBits.push(`Census tract ${escapeHtml(tractLabel(geoid))}`);
     if (pop != null) locBits.push(`pop ${pop.toLocaleString()}`);
     const sub = `<div class="th-sub">${locBits.join(" · ")}</div>`;
 
@@ -126,7 +133,14 @@ export default function TractHoverLayer({
       ? `<div class="th-grid">${rows.join("")}</div>`
       : `<div class="th-empty">No active overlay data for this tract</div>`;
 
-    return `<div class="th-title">Tract details</div>${sub}${body}`;
+    // Say so when a figure belongs to the 2010 tract this one was cut from.
+    const carried = carriedFrom.size
+      ? `<div class="th-note">From 2010 tract ${[...carriedFrom]
+          .map((g) => escapeHtml(tractLabel(g)))
+          .join(", ")}, which covers most of this one</div>`
+      : "";
+
+    return `<div class="th-title">Tract details</div>${sub}${body}${carried}`;
   }
 
   useEffect(() => {
@@ -149,10 +163,13 @@ export default function TractHoverLayer({
           try {
             const fres = await fetch(FOOD_ACCESS_DATA_URL);
             const ffc = (await fres.json()) as FoodAccessFC;
-            const m = new Map<string, number | null>();
+            const m = new Map<string, { fd: number | null; from?: string }>();
             for (const f of ffc.features ?? []) {
               if (f.properties?.GEOID)
-                m.set(f.properties.GEOID, f.properties.foodDesert);
+                m.set(f.properties.GEOID, {
+                  fd: f.properties.foodDesert,
+                  from: f.properties.from2010,
+                });
             }
             foodRef.current = m;
           } catch {

@@ -46,8 +46,9 @@ export function FoodAccessControls({ visible }: FoodAccessControlsProps) {
                 </div>
               ))}
               <div className={styles.note}>
-                USDA Food Access Research Atlas, 2019. A few 2010-vintage tracts
-                don&rsquo;t align with current boundaries and aren&rsquo;t shown.
+                USDA Food Access Research Atlas, 2019, on 2010 tract lines. A
+                tract redrawn since shows the flag of the 2010 tract that covers
+                most of it; where none does, it isn&rsquo;t shown.
               </div>
             </div>
           )}

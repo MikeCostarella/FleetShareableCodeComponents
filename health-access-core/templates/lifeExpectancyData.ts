@@ -16,6 +16,9 @@ export interface LifeExpectancyRecord {
   ci: string;
   /** Standard error. */
   se: number;
+  /** Set when this 2020 tract shows the estimate of the 2010 tract (11-digit
+   *  GEOID) that covers most of it (scripts/build-tract-crosswalk.mjs). */
+  from?: string;
 }
 
 export const LE_DATA: Record<string, LifeExpectancyRecord> = {};

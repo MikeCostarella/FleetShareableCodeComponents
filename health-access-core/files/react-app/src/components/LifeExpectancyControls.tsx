@@ -48,7 +48,9 @@ export function LifeExpectancyControls({
                 </div>
               ))}
               <div className={styles.note}>
-                CDC/NCHS USALEEP, 2010–2015, by census tract.
+                CDC/NCHS USALEEP, 2010–2015, on 2010 tract lines. A tract
+                redrawn since shows the figure of the 2010 tract that covers
+                most of it.
               </div>
             </div>
           )}

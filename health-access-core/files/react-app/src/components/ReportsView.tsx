@@ -330,7 +330,7 @@ function buildTracts(shown: Resource[], area: Area): Built {
     wide: true,
     rowTip: mapTip,
     show: { layer: "places" },
-    note: `Sources: ${sources}. These are estimates for small areas: use them to compare tracts, not as exact counts.${
+    note: `Sources: ${sources}. These are estimates for small areas: use them to compare tracts, not as exact counts. Life expectancy and food access are published on 2010 tract lines; a tract redrawn since shows the figure of the 2010 tract that covers most of it.${
       older.length
         ? ` ${older.join(" and ")} ${older.length > 1 ? "were" : "was"} published for 2010 tract lines, so a tract redrawn in 2020 shows a dash.`
         : ""
@@ -428,7 +428,7 @@ function buildFood(shown: Resource[], area: Area): Built {
     wide: true,
     rowTip: mapTip,
     show: { layer: "food" },
-    note: `Sources: USDA Food Access Research Atlas 2019 (food deserts), CDC/NCHS USALEEP 2010\u20132015 (life expectancy), CDC PLACES (uninsured, population).${kindNote} Only providers in this app are measured to, so care across the county line is not counted. A dash means no provider of that kind is on screen, or no data for the tract.`,
+    note: `Sources: USDA Food Access Research Atlas 2019 (food deserts), CDC/NCHS USALEEP 2010\u20132015 (life expectancy), CDC PLACES (uninsured, population). Food deserts and life expectancy are published on 2010 tract lines; a tract redrawn since takes the figure of the 2010 tract that covers most of it, so one 2010 food desert can be two rows here.${kindNote} Only providers in this app are measured to, so care across the county line is not counted. A dash means no provider of that kind is on screen, or no data for the tract.`,
     file: "food-deserts-and-care.csv",
   });
 }
