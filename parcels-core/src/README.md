@@ -127,6 +127,14 @@ the one GoatCounter site, so the 88 counties can be told apart. Nothing from the
 site counts. The app calls `count()` once in `main.tsx`, after `adoptViewLink()`, and its Help says
 so under "Your location". A repo that vendors 1.15.0 without that line counts nothing.
 
+1.16.0: a parcel's state legislators (2 Jan 2027). `data/legislationLink.ts` builds the link into
+the fleet's Ohio Legislation app for a parcel's point:
+`legislationUrl(point, COUNTY_NAME)` -> `.../OhioLegislation/?at=<lat>,<lon>&for=Parcel <number>, <County> County`,
+or null when the parcel has no coordinate. Each county's `components/PointDialog.tsx` shows a
+"State Legislators" button after County Auditor when it returns a link (added to all 88 by
+Statehouse `scripts/add-legislators-button.py`). A repo that vendors 1.16.0 without the button
+simply does not offer the link.
+
 ## What is NOT in here
 
 Everything county-specific, which the app keeps:
