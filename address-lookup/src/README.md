@@ -37,6 +37,19 @@ parcelsAppLink("Nowhere");                      // null: no parcels app
 The parcel number wins over the address as the search text; the point is the
 fallback the app flies to when the search finds nothing.
 
+An app that has located a record can also link to its state legislators (1.3.0):
+
+```ts
+import { legislatorsLink } from "./vendor/address-lookup/addressLookup.js";
+
+legislatorsLink(41.16427, -80.688204, "Water account 1234, Girard");
+// ".../OhioLegislation/?at=41.164270,-80.688204&for=Water+account+1234%2C+Girard"
+legislatorsLink(null, null);                    // null: no point
+```
+
+Ohio Legislation reads the Ohio House and Senate district at that point and shows
+the two members and their bills.
+
 Used by: OhioCounties (hub "Find a parcel by address"),
 OhioFleetAddressParcelSearchBrowserExtension (Ohio Parcel Finder),
 OhioLiquorPermits ("Open parcel", 1.2.0).

@@ -4,6 +4,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   deepLinkUrl,
+  legislatorsLink,
   geocoderUrl,
   lookupWithFetch,
   lookupWithJsonp,
@@ -258,5 +259,24 @@ describe("parcelsAppLink (1.2.0)", () => {
     expect(deepLinkUrl("A/", "4761 WATERLOO RD, 44201", 41.032631675101, -81.220906608232)).toBe(
       "A/?q=4761+WATERLOO+RD%2C+44201&lat=41.032632&lon=-81.220907",
     );
+  });
+});
+
+describe("legislatorsLink (1.3.0)", () => {
+  it("carries the point, latitude first, and what it is", () => {
+    const u = new URL(legislatorsLink(41.16427, -80.688204, "Permit  12345,\n Girard"));
+    expect(u.origin + u.pathname).toBe("https://mikecostarella.github.io/OhioLegislation/");
+    expect(u.searchParams.get("at")).toBe("41.164270,-80.688204");
+    expect(u.searchParams.get("for")).toBe("Permit 12345, Girard");
+  });
+  it("leaves the words out when there are none", () => {
+    expect(new URL(legislatorsLink(41.1, -80.7)).searchParams.has("for")).toBe(false);
+    expect(new URL(legislatorsLink(41.1, -80.7, "  ")).searchParams.has("for")).toBe(false);
+  });
+  it("gives no link without a usable point", () => {
+    expect(legislatorsLink(null, -80.7)).toBeNull();
+    expect(legislatorsLink(41.1, undefined)).toBeNull();
+    expect(legislatorsLink(0, 0)).toBeNull();
+    expect(legislatorsLink(Number.NaN, -80.7)).toBeNull();
   });
 });

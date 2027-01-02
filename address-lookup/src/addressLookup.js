@@ -249,6 +249,39 @@ export function parcelsAppLink(county, target = {}, apps = PARCELS_APPS) {
   return deepLinkUrl(app.url, q, target.lat, target.lon);
 }
 
+/** The fleet's Ohio Legislation app. */
+export const LEGISLATION_APP_URL = "https://mikecostarella.github.io/OhioLegislation/";
+
+/**
+ * The link to the state legislators for a record another fleet app has already
+ * located (1.3.0): a water account, a liquor permit, a rental, a parcel.
+ *
+ * Ohio Legislation takes a point and shows the Ohio House and Ohio Senate
+ * district there, the members holding those seats and the bills they
+ * sponsored. It reads the districts from the U.S. Census Bureau's district map
+ * at that spot, so it is right where a city or township is split.
+ *
+ *   <app>?at=<lat>,<lon>&for=<what the point is>
+ *
+ * `label` is the words it shows beside the result ("Permit 12345, Girard"),
+ * plain text, cut there to 80 characters; leave it out and the app names the
+ * point by its coordinates. Latitude comes first. Null when there is no usable
+ * point. (parcels-core has the same link for the county parcels apps:
+ * data/legislationLink.ts.)
+ * @param {number | null | undefined} lat
+ * @param {number | null | undefined} lon
+ * @param {string | null} [label]
+ * @returns {string | null}
+ */
+export function legislatorsLink(lat, lon, label) {
+  if (typeof lat !== "number" || typeof lon !== "number" || !Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  if (lat === 0 && lon === 0) return null;
+  const q = new URLSearchParams({ at: `${lat.toFixed(6)},${lon.toFixed(6)}` });
+  const words = (label ?? "").replace(/\s+/g, " ").trim();
+  if (words) q.set("for", words);
+  return `${LEGISLATION_APP_URL}?${q.toString()}`;
+}
+
 /**
  * Classify a geocoder response.
  * @param {unknown} json

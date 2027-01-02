@@ -42,6 +42,8 @@ export interface ParcelTarget {
 export declare function deepLinkUrl(appUrl: string, q?: string | null, lat?: number | null, lon?: number | null): string;
 export declare function parcelsAppFor(county: string, apps?: ParcelsApps): { county: string; url: string } | null;
 export declare function parcelsAppLink(county: string, target?: ParcelTarget, apps?: ParcelsApps): string | null;
+export declare const LEGISLATION_APP_URL: string;
+export declare function legislatorsLink(lat: number | null | undefined, lon: number | null | undefined, label?: string | null): string | null;
 export declare function resolve(json: unknown, apps?: ParcelsApps): LookupResult;
 export declare function lookupWithFetch(address: string, fetchImpl?: typeof fetch): Promise<LookupResult>;
 export declare function lookupWithJsonp(
